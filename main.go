@@ -33,6 +33,7 @@ func main() {
 		DBPath:      filepath.Join(dataHome, "surukoto", "surukoto.db"),
 		Stdin:       os.Stdin,
 		Stdout:      os.Stdout,
+		StdinIsTTY:  term.IsTerminal(int(os.Stdin.Fd())),
 		StdoutIsTTY: term.IsTerminal(int(os.Stdout.Fd())),
 		NoColor:     noColor,
 		Now:         time.Now,

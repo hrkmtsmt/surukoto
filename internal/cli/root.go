@@ -19,6 +19,7 @@ type Env struct {
 	DBPath      string
 	Stdin       io.Reader
 	Stdout      io.Writer
+	StdinIsTTY  bool
 	StdoutIsTTY bool
 	NoColor     bool
 	Now         func() time.Time
@@ -63,7 +64,7 @@ func Run(commandLine []string, env Env) error {
 	root.SetErr(env.Stdout)
 	root.AddCommand(
 		newAddCmd(env, db), newListCmd(env, db), newPromoteCmd(env, db), newDemoteCmd(db),
-		newCompleteCmd(env, db), newEditCmd(env, db), newConfigCmd(env, db),
+		newCompleteCmd(env, db), newEditCmd(env, db), newDeleteCmd(env, db), newConfigCmd(env, db),
 	)
 
 	return root.Execute()
