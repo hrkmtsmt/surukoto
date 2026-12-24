@@ -1,0 +1,22 @@
+package view
+
+import (
+	"errors"
+	"testing"
+)
+
+func TestError(t *testing.T) {
+	err := errors.New("no such task: 9")
+
+	if got, want := Error(err, Plain), "Error: no such task: 9\n"; got != want {
+		t.Fatalf("plain: got %q, want %q", got, want)
+	}
+
+	if got, want := Error(err, Colored), "\x1b[31mError:\x1b[0m no such task: 9\n"; got != want {
+		t.Fatalf("colored: got %q, want %q", got, want)
+	}
+
+	if got := Error(err, Styled); got != "Error: no such task: 9\n" {
+		t.Fatalf("NO_COLOR should drop red: %q", got)
+	}
+}

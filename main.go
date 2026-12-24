@@ -1,0 +1,40 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"golang.org/x/term"
+
+	"github.com/hrkmtsmt/surukoto/internal/cli"
+	"github.com/hrkmtsmt/surukoto/internal/view"
+)
+
+func main() {
+	noColor := os.Getenv("NO_COLOR") != ""
+	errorPalette := view.PaletteFor(view.Output{IsTerminal: term.IsTerminal(int(os.Stderr.Fd())), NoColor: noColor})
+	home := os.Getenv("HOME")
+	dataHome := os.Getenv("XDG_DATA_HOME")
+
+	if dataHome == "" && home == "" {
+		fmt.Fprint(os.Stderr, view.Error(errors.New("HOME is not set"), errorPalette))
+		os.Exit(1)
+	}
+
+	if dataHome == "" {
+		dataHome = filepath.Join(home, ".local", "share")
+	}
+
+	env := cli.Env{
+		DBPath: filepath.Join(dataHome, "surukoto", "surukoto.db"),
+		Stdin:  os.Stdin,
+		Stdout: os.Stdout,
+	}
+
+	if err := cli.Run(os.Args[1:], env); err != nil {
+		fmt.Fprint(os.Stderr, view.Error(err, errorPalette))
+		os.Exit(1)
+	}
+}
