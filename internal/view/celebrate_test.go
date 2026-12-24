@@ -43,6 +43,22 @@ func TestCelebrationLastsTheSameAtAnyWidth(t *testing.T) {
 	}
 }
 
+func TestCelebrationBurstLastsFourTenthsOfASecond(t *testing.T) {
+	for _, width := range widths {
+		var burst []frame
+
+		for _, f := range frames(width) {
+			if typedPrefix(f) == "" {
+				burst = append(burst, f)
+			}
+		}
+
+		if got := duration(burst); got != 400*time.Millisecond {
+			t.Fatalf("width %d: burst lasts %v, want 400ms", width, got)
+		}
+	}
+}
+
 func duration(frames []frame) time.Duration {
 	var total time.Duration
 

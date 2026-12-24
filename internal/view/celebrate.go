@@ -9,9 +9,9 @@ import (
 
 const (
 	celebrationMessage = "Congratulations!"
-	burstSteps         = 24
+	burstSteps         = 20
 	sparkFrames        = 2
-	burstDelay         = 25 * time.Millisecond
+	burstDelay         = 16 * time.Millisecond
 	typeDelay          = 40 * time.Millisecond
 	ansiReset          = "\x1b[0m"
 )
