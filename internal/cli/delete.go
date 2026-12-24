@@ -55,7 +55,23 @@ func runDelete(env Env, db *gorm.DB, numbers []string) error {
 		return nil
 	}
 
-	if err := db.Transaction(func(tx *gorm.DB) error { return deleteRows(tx, picked) }); err != nil {
+	err = db.Transaction(func(tx *gorm.DB) error {
+		open, err := openTasks(tx)
+
+		if err != nil {
+			return err
+		}
+
+		picked, err = open.current(picked)
+
+		if err != nil {
+			return err
+		}
+
+		return deleteRows(tx, picked)
+	})
+
+	if err != nil {
 		return err
 	}
 

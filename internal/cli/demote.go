@@ -26,7 +26,7 @@ func runDemote(db *gorm.DB, numbers []string) error {
 			return err
 		}
 
-		removed, added, err := demote(open, numbers, newID)
+		removed, added, err := demote(open, numbers)
 
 		if err != nil {
 			return err
@@ -40,7 +40,7 @@ func runDemote(db *gorm.DB, numbers []string) error {
 	})
 }
 
-func demote(open Open, numbers []string, newID func() string) (removed []model.Focus, added []model.Backlog, err error) {
+func demote(open Open, numbers []string) (removed []model.Focus, added []model.Backlog, err error) {
 	focus, err := open.pickFocus(numbers)
 
 	if err != nil {
@@ -50,7 +50,7 @@ func demote(open Open, numbers []string, newID func() string) (removed []model.F
 	backlog := make([]model.Backlog, len(focus))
 
 	for i, f := range focus {
-		backlog[i] = model.Backlog{ID: newID(), Title: f.Title, CreatedAt: f.CreatedAt}
+		backlog[i] = model.Backlog{ID: f.ID, Title: f.Title, CreatedAt: f.CreatedAt}
 	}
 
 	return focus, backlog, nil

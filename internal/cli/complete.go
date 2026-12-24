@@ -32,7 +32,7 @@ func runComplete(env Env, db *gorm.DB, numbers []string) error {
 			return err
 		}
 
-		removed, added, err := complete(open, numbers, env.Now().UTC(), newID)
+		removed, added, err := complete(open, numbers, env.Now().UTC())
 
 		if err != nil {
 			return err
@@ -58,7 +58,7 @@ func runComplete(env Env, db *gorm.DB, numbers []string) error {
 	return nil
 }
 
-func complete(open Open, numbers []string, at time.Time, newID func() string) (removed []model.Focus, added []model.Done, err error) {
+func complete(open Open, numbers []string, at time.Time) (removed []model.Focus, added []model.Done, err error) {
 	focus, err := open.pickFocus(numbers)
 
 	if err != nil {
@@ -68,7 +68,7 @@ func complete(open Open, numbers []string, at time.Time, newID func() string) (r
 	done := make([]model.Done, len(focus))
 
 	for i, f := range focus {
-		done[i] = model.Done{ID: newID(), Title: f.Title, CreatedAt: f.CreatedAt, CompletedAt: at}
+		done[i] = model.Done{ID: f.ID, Title: f.Title, CreatedAt: f.CreatedAt, CompletedAt: at}
 	}
 
 	return focus, done, nil

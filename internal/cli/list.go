@@ -76,6 +76,7 @@ func runListDone(env Env, db *gorm.DB, count int) error {
 
 func doneTasks(tx *gorm.DB, limit int) ([]model.Done, error) {
 	var done []model.Done
-	err := tx.Order("completed_at DESC, id DESC").Limit(limit).Find(&done).Error
+	// Tasks completed together share completed_at; rowid keeps the order they had in FOCUS.
+	err := tx.Order("completed_at DESC, rowid DESC").Limit(limit).Find(&done).Error
 	return done, err
 }

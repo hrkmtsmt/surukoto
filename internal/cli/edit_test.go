@@ -76,6 +76,17 @@ func TestCheckRename(t *testing.T) {
 	}
 }
 
+func mustPick(t *testing.T, number string) Open {
+	t.Helper()
+	picked, err := sample.pick([]string{number})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return picked
+}
+
 func TestRenameKeepsEverythingButTheTitle(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -88,7 +99,7 @@ func TestRenameKeepsEverythingButTheTitle(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := rename(sample, tt.number, " X ")
+			got, err := rename(sample, mustPick(t, tt.number), " X ")
 
 			if err != nil {
 				t.Fatal(err)
@@ -108,18 +119,44 @@ func TestRenameRejects(t *testing.T) {
 		title   string
 		wantErr string
 	}{
-		{"no such task", "9", "X", "no such task: 9"},
 		{"empty title", "1", " ", "title is empty"},
 		{"taken title", "1", "B", "task already exists: B"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := rename(sample, tt.number, tt.title); errText(err) != tt.wantErr {
+			if _, err := rename(sample, mustPick(t, tt.number), tt.title); errText(err) != tt.wantErr {
 				t.Fatalf("got %q, want %q", errText(err), tt.wantErr)
 			}
 		})
 	}
+}
+
+func TestEditFromEditorFollowsTheTaskWhenNumbersShift(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A", "Task B")
+	h.editorOut = "Renamed\n"
+	h.whileEditing = func() { h.mustRun("delete", "-f", "1") }
+	h.mustRun("edit", "2")
+	h.wantList("○ BACKLOG  1\n  1  Renamed\n")
+}
+
+func TestEditFromEditorFollowsAPromotedTask(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A", "Task B")
+	h.editorOut = "Renamed\n"
+	h.whileEditing = func() { h.mustRun("promote", "2") }
+	h.mustRun("edit", "2")
+	h.wantList("● FOCUS  1\n  1  Renamed\n\n○ BACKLOG  1\n  2  Task A\n")
+}
+
+func TestEditFromEditorFailsWhenTheTaskIsGone(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A", "Task B")
+	h.editorOut = "Renamed\n"
+	h.whileEditing = func() { h.mustRun("delete", "-f", "1") }
+	h.wantErr("no longer open: Task A", "edit", "1")
+	h.wantList("○ BACKLOG  1\n  1  Task B\n")
 }
 
 func TestEditFromEditorKeepsATitleStartingWithHash(t *testing.T) {

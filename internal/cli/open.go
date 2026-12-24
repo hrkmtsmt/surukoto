@@ -118,6 +118,34 @@ func (o Open) pickBacklog(numbers []string) ([]model.Backlog, error) {
 	return picked, nil
 }
 
+// current returns the picked tasks as they are in o, wherever they moved since.
+func (o Open) current(picked Open) (Open, error) {
+	var current Open
+	ids := picked.ids()
+
+	for _, f := range o.Focus {
+		if slices.Contains(ids, f.ID) {
+			current.Focus = append(current.Focus, f)
+		}
+	}
+
+	for _, b := range o.Backlog {
+		if slices.Contains(ids, b.ID) {
+			current.Backlog = append(current.Backlog, b)
+		}
+	}
+
+	found := current.ids()
+
+	for i, id := range ids {
+		if !slices.Contains(found, id) {
+			return Open{}, fmt.Errorf("no longer open: %s", picked.titles()[i])
+		}
+	}
+
+	return current, nil
+}
+
 func (o Open) parse(numbers []string) ([]int, error) {
 	count := len(o.Focus) + len(o.Backlog)
 	var parsed []int

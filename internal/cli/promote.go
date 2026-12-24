@@ -36,7 +36,7 @@ func runPromote(env Env, db *gorm.DB, numbers []string) error {
 			return err
 		}
 
-		removed, added, err := promote(open, numbers, limit, env.Now().UTC(), newID)
+		removed, added, err := promote(open, numbers, limit, env.Now().UTC())
 
 		if err != nil {
 			return err
@@ -50,7 +50,7 @@ func runPromote(env Env, db *gorm.DB, numbers []string) error {
 	})
 }
 
-func promote(open Open, numbers []string, limit int, at time.Time, newID func() string) (removed []model.Backlog, added []model.Focus, err error) {
+func promote(open Open, numbers []string, limit int, at time.Time) (removed []model.Backlog, added []model.Focus, err error) {
 	backlog, err := open.pickBacklog(numbers)
 
 	if err != nil {
@@ -64,7 +64,7 @@ func promote(open Open, numbers []string, limit int, at time.Time, newID func() 
 	focus := make([]model.Focus, len(backlog))
 
 	for i, b := range backlog {
-		focus[i] = model.Focus{ID: newID(), Title: b.Title, CreatedAt: b.CreatedAt, PromotedAt: at}
+		focus[i] = model.Focus{ID: b.ID, Title: b.Title, CreatedAt: b.CreatedAt, PromotedAt: at}
 	}
 
 	return backlog, focus, nil

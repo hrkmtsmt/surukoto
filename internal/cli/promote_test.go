@@ -16,14 +16,27 @@ func TestPromoteMovesToEndOfFocus(t *testing.T) {
 	h.wantTitles("backlog", "Task C")
 }
 
-func TestPromoteAssignsNewID(t *testing.T) {
+func TestMovingKeepsTheID(t *testing.T) {
 	h := newHarness(t)
 	h.seed(0, "Task A")
 	before := h.id("backlog", "Task A")
 	h.mustRun("promote", "1")
 
-	if after := h.id("focus", "Task A"); after == before || len(after) != 26 {
-		t.Fatalf("id %q -> %q, want a new ULID", before, after)
+	if after := h.id("focus", "Task A"); after != before {
+		t.Fatalf("promote: id %q -> %q, want it kept", before, after)
+	}
+
+	h.mustRun("demote", "1")
+
+	if after := h.id("backlog", "Task A"); after != before {
+		t.Fatalf("demote: id %q -> %q, want it kept", before, after)
+	}
+
+	h.mustRun("promote", "1")
+	h.mustRun("complete", "1")
+
+	if after := h.id("done", "Task A"); after != before {
+		t.Fatalf("complete: id %q -> %q, want it kept", before, after)
 	}
 }
 
@@ -89,7 +102,7 @@ func TestPromoteWithoutLimit(t *testing.T) {
 }
 
 func TestPromoteBuildsFocusRows(t *testing.T) {
-	removed, added, err := promote(sample, []string{"3", "2"}, 0, at, ids("x", "y"))
+	removed, added, err := promote(sample, []string{"3", "2"}, 0, at)
 
 	if err != nil {
 		t.Fatal(err)
@@ -100,8 +113,8 @@ func TestPromoteBuildsFocusRows(t *testing.T) {
 	}
 
 	want := []model.Focus{
-		{ID: "x", Title: "B", CreatedAt: created, PromotedAt: at},
-		{ID: "y", Title: "C", CreatedAt: created, PromotedAt: at},
+		{ID: "b1", Title: "B", CreatedAt: created, PromotedAt: at},
+		{ID: "b2", Title: "C", CreatedAt: created, PromotedAt: at},
 	}
 
 	if !slices.Equal(added, want) {
@@ -110,7 +123,7 @@ func TestPromoteBuildsFocusRows(t *testing.T) {
 }
 
 func TestPromoteChecksTheLimit(t *testing.T) {
-	_, _, err := promote(sample, []string{"2", "3"}, 2, at, ids("x", "y"))
+	_, _, err := promote(sample, []string{"2", "3"}, 2, at)
 
 	if errText(err) != "focus limit exceeded: 1 in FOCUS + 2 to promote > 2" {
 		t.Fatalf("got %q", errText(err))

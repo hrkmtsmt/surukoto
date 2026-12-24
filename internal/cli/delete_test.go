@@ -70,3 +70,21 @@ func TestRmIsNotACommand(t *testing.T) {
 		t.Fatal("rm ran; want unknown command")
 	}
 }
+
+func TestDeleteFollowsATaskPromotedDuringConfirmation(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A", "Task B")
+	h.stdin = "y\n"
+	h.whileConfirming = func() { h.mustRun("promote", "1") }
+	h.mustRun("delete", "1")
+	h.wantList("○ BACKLOG  1\n  1  Task B\n")
+}
+
+func TestDeleteFailsWhenATaskIsGoneAfterConfirmation(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A", "Task B")
+	h.stdin = "y\n"
+	h.whileConfirming = func() { h.mustRun("delete", "-f", "1") }
+	h.wantErr("no longer open: Task A", "delete", "1", "2")
+	h.wantList("○ BACKLOG  1\n  1  Task B\n")
+}

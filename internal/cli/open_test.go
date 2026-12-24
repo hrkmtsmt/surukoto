@@ -116,3 +116,16 @@ func TestNormalizeTitle(t *testing.T) {
 		}
 	}
 }
+
+func TestCurrent(t *testing.T) {
+	moved := Open{Focus: []model.Focus{{ID: "b1", Title: "B2"}}, Backlog: sample.Backlog[1:]}
+	got, err := moved.current(Open{Backlog: sample.Backlog})
+
+	if err != nil || !slices.Equal(got.ids(), []string{"b1", "b2"}) || got.titles()[0] != "B2" {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+
+	if _, err := moved.current(sample); errText(err) != "no longer open: A" {
+		t.Fatalf("got %q", errText(err))
+	}
+}

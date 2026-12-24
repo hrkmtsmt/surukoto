@@ -13,15 +13,33 @@ import (
 )
 
 type harness struct {
-	t           *testing.T
-	dbPath      string
-	clock       time.Time
-	stdin       string
-	stdinIsTTY  bool
-	stdoutIsTTY bool
-	editorOut   string
-	editorIn    []string
-	celebrated  int
+	t               *testing.T
+	dbPath          string
+	clock           time.Time
+	stdin           string
+	stdinIsTTY      bool
+	stdoutIsTTY     bool
+	editorOut       string
+	editorIn        []string
+	celebrated      int
+	whileEditing    func()
+	whileConfirming func()
+}
+
+// answer runs before the first byte is read, like another suru finishing while the prompt waits.
+type answer struct {
+	io.Reader
+	before func()
+}
+
+func (a *answer) Read(p []byte) (int, error) {
+	if a.before != nil {
+		before := a.before
+		a.before = nil
+		before()
+	}
+
+	return a.Reader.Read(p)
 }
 
 func newHarness(t *testing.T) *harness {
@@ -40,7 +58,7 @@ func (h *harness) run(commandLine ...string) (string, error) {
 	e := Env{
 		Version:     "1.2.3",
 		DBPath:      h.dbPath,
-		Stdin:       strings.NewReader(h.stdin),
+		Stdin:       &answer{strings.NewReader(h.stdin), h.whileConfirming},
 		Stdout:      &out,
 		StdinIsTTY:  h.stdinIsTTY,
 		StdoutIsTTY: h.stdoutIsTTY,
@@ -50,6 +68,11 @@ func (h *harness) run(commandLine ...string) (string, error) {
 		},
 		Editor: func(initial string) (string, error) {
 			h.editorIn = append(h.editorIn, initial)
+
+			if h.whileEditing != nil {
+				h.whileEditing()
+			}
+
 			return h.editorOut, nil
 		},
 		Celebrate: func(io.Writer) { h.celebrated++ },

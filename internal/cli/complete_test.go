@@ -2,6 +2,7 @@ package cli
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/hrkmtsmt/surukoto/internal/model"
@@ -52,7 +53,7 @@ func TestCompleteSkipsCelebrationOnPipe(t *testing.T) {
 }
 
 func TestCompleteBuildsDoneRows(t *testing.T) {
-	removed, added, err := complete(sample, []string{"1"}, at, ids("x"))
+	removed, added, err := complete(sample, []string{"1"}, at)
 
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +63,21 @@ func TestCompleteBuildsDoneRows(t *testing.T) {
 		t.Fatalf("removed %v, want %v", removed, sample.Focus)
 	}
 
-	if want := []model.Done{{ID: "x", Title: "A", CreatedAt: created, CompletedAt: at}}; !slices.Equal(added, want) {
+	if want := []model.Done{{ID: "f1", Title: "A", CreatedAt: created, CompletedAt: at}}; !slices.Equal(added, want) {
 		t.Fatalf("added %v, want %v", added, want)
+	}
+}
+
+func TestCompleteTogetherKeepsFocusOrderInDone(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A", "Task B")
+	h.mustRun("promote", "2")
+	h.mustRun("promote", "2")
+	h.wantList("● FOCUS  2\n  1  Task B\n  2  Task A\n")
+	h.mustRun("complete", "1", "2")
+	lines := taskLines(h.mustRun("list", "--done"))
+
+	if len(lines) != 2 || !strings.HasSuffix(lines[0], "  Task A") || !strings.HasSuffix(lines[1], "  Task B") {
+		t.Fatalf("got %q, want the last in FOCUS first", lines)
 	}
 }
