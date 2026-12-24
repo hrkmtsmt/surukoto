@@ -1,6 +1,10 @@
 package cli
 
 import (
+	"errors"
+	"fmt"
+	"strings"
+
 	"gorm.io/gorm"
 
 	"github.com/hrkmtsmt/surukoto/internal/model"
@@ -35,3 +39,15 @@ func (o Open) titles() []string {
 
 	return titles
 }
+
+func normalizeTitle(raw string) (string, error) {
+	title := strings.TrimSpace(raw)
+
+	if title == "" {
+		return "", errors.New("title is empty")
+	}
+
+	return title, nil
+}
+
+func alreadyExists(title string) error { return fmt.Errorf("task already exists: %s", title) }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"golang.org/x/term"
 
@@ -33,6 +34,8 @@ func main() {
 		Stdout:      os.Stdout,
 		StdoutIsTTY: term.IsTerminal(int(os.Stdout.Fd())),
 		NoColor:     noColor,
+		Now:         time.Now,
+		Editor:      cli.OpenEditor,
 	}
 
 	if err := cli.Run(os.Args[1:], env); err != nil {

@@ -19,8 +19,36 @@ var sample = Open{
 	Backlog: []model.Backlog{{ID: "b1", Title: "B", CreatedAt: created}, {ID: "b2", Title: "C", CreatedAt: created}},
 }
 
+func ids(values ...string) func() string {
+	next := 0
+
+	return func() string {
+		id := values[next]
+		next++
+		return id
+	}
+}
+
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+
+	return err.Error()
+}
+
 func TestTitlesInListOrder(t *testing.T) {
 	if got, want := sample.titles(), []string{"A", "B", "C"}; !slices.Equal(got, want) {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestNormalizeTitle(t *testing.T) {
+	if got, err := normalizeTitle("  Task A  "); got != "Task A" || err != nil {
+		t.Fatalf("got %q, %v", got, err)
+	}
+
+	if _, err := normalizeTitle("  "); errText(err) != "title is empty" {
+		t.Fatalf("got %q", errText(err))
 	}
 }

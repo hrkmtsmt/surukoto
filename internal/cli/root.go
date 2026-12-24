@@ -4,8 +4,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/glebarez/sqlite"
+	"github.com/oklog/ulid/v2"
 	"github.com/spf13/cobra"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -19,6 +21,8 @@ type Env struct {
 	Stdout      io.Writer
 	StdoutIsTTY bool
 	NoColor     bool
+	Now         func() time.Time
+	Editor      func(initial string) (string, error)
 }
 
 func Run(commandLine []string, env Env) error {
@@ -57,9 +61,11 @@ func Run(commandLine []string, env Env) error {
 	root.SetOut(env.Stdout)
 	root.SetErr(env.Stdout)
 	root.AddCommand(
-		newListCmd(env, db),
+		newAddCmd(env, db), newListCmd(env, db),
 		newConfigCmd(env, db),
 	)
 
 	return root.Execute()
 }
+
+func newID() string { return ulid.Make().String() }

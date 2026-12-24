@@ -6,13 +6,17 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 type harness struct {
 	t           *testing.T
 	dbPath      string
+	clock       time.Time
 	stdin       string
 	stdoutIsTTY bool
+	editorOut   string
+	editorIn    []string
 }
 
 func newHarness(t *testing.T) *harness {
@@ -20,6 +24,7 @@ func newHarness(t *testing.T) *harness {
 	return &harness{
 		t:      t,
 		dbPath: filepath.Join(t.TempDir(), "data", "surukoto", "surukoto.db"),
+		clock:  time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC),
 	}
 }
 
@@ -31,6 +36,14 @@ func (h *harness) run(commandLine ...string) (string, error) {
 		Stdin:       strings.NewReader(h.stdin),
 		Stdout:      &out,
 		StdoutIsTTY: h.stdoutIsTTY,
+		Now: func() time.Time {
+			h.clock = h.clock.Add(time.Minute)
+			return h.clock
+		},
+		Editor: func(initial string) (string, error) {
+			h.editorIn = append(h.editorIn, initial)
+			return h.editorOut, nil
+		},
 	}
 	err := Run(commandLine, e)
 	return out.String(), err

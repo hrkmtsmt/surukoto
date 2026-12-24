@@ -4,6 +4,7 @@ go 1.26.2
 
 require (
 	github.com/glebarez/sqlite v1.11.0
+	github.com/oklog/ulid/v2 v2.1.2
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/term v0.49.0
 	gorm.io/gorm v1.31.2
