@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/hrkmtsmt/surukoto/internal/model"
 )
 
 const (
@@ -32,6 +35,29 @@ func OpenTasks(focus, backlog []string, limit int, p Palette) string {
 	}
 
 	return strings.Join(sections, "\n")
+}
+
+func DoneTasks(done []model.Done, loc *time.Location, p Palette) string {
+	var b strings.Builder
+	previous := ""
+
+	for _, d := range done {
+		at := d.CompletedAt.In(loc)
+		date := at.Format("2006-01-02 (Mon)")
+
+		if previous != "" && date != previous {
+			b.WriteString("\n")
+		}
+
+		if date != previous {
+			fmt.Fprintf(&b, "%s %s\n", p.green("✓"), p.bold("DONE  "+date))
+		}
+
+		fmt.Fprintf(&b, "  %s  %s\n", p.faint(at.Format("2006-01-02 15:04")), d.Title)
+		previous = date
+	}
+
+	return b.String()
 }
 
 func focusCount(count, limit int) string {

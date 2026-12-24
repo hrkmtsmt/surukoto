@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/hrkmtsmt/surukoto/internal/model"
 )
 
 var (
@@ -48,5 +51,37 @@ func TestOpenTasksStyled(t *testing.T) {
 
 	if got := OpenTasks(focus, backlog, 0, Colored); got != want {
 		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+func TestDoneTasks(t *testing.T) {
+	jst := time.FixedZone("JST", 9*60*60)
+	done := []model.Done{
+		{Title: "A", CompletedAt: time.Date(2026, 12, 15, 9, 4, 0, 0, time.UTC)},
+		{Title: "B", CompletedAt: time.Date(2026, 12, 15, 1, 0, 0, 0, time.UTC)},
+		{Title: "C", CompletedAt: time.Date(2026, 12, 14, 9, 30, 0, 0, time.UTC)},
+	}
+	want := "✓ DONE  2026-12-15 (Tue)\n  2026-12-15 18:04  A\n  2026-12-15 10:00  B\n\n✓ DONE  2026-12-14 (Mon)\n  2026-12-14 18:30  C\n"
+
+	if got := DoneTasks(done, jst, Plain); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestDoneTasksStyled(t *testing.T) {
+	done := []model.Done{{Title: "A", CompletedAt: time.Date(2026, 12, 15, 9, 4, 0, 0, time.UTC)}}
+	want := "\x1b[32m✓\x1b[0m \x1b[1mDONE  2026-12-15 (Tue)\x1b[0m\n  \x1b[2m2026-12-15 09:04\x1b[0m  A\n"
+
+	if got := DoneTasks(done, time.UTC, Colored); got != want {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+func TestDoneTasksWithoutColor(t *testing.T) {
+	done := []model.Done{{Title: "A", CompletedAt: time.Date(2026, 12, 15, 9, 4, 0, 0, time.UTC)}}
+	got := DoneTasks(done, time.UTC, Styled)
+
+	if strings.Contains(got, "\x1b[32m") || !strings.Contains(got, "\x1b[1m") {
+		t.Fatalf("NO_COLOR should drop green but keep bold: %q", got)
 	}
 }

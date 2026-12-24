@@ -1,8 +1,10 @@
 package cli
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestListNumbersFocusThenBacklog(t *testing.T) {
@@ -14,6 +16,59 @@ func TestListNumbersFocusThenBacklog(t *testing.T) {
 func TestListEmpty(t *testing.T) {
 	h := newHarness(t)
 	h.wantList("No tasks.\n")
+}
+
+func completeN(h *harness, n int) []time.Time {
+	var times []time.Time
+
+	for i := 0; i < n; i++ {
+		title := fmt.Sprintf("Task %02d", i)
+		h.mustRun("add", title)
+		h.mustRun("promote", "1")
+		h.mustRun("complete", "1")
+		times = append(times, h.clock)
+	}
+
+	return times
+}
+
+func taskLines(out string) []string {
+	var lines []string
+
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, "  ") {
+			lines = append(lines, line)
+		}
+	}
+
+	return lines
+}
+
+func TestListDoneShowsTwentyNewest(t *testing.T) {
+	h := newHarness(t)
+	times := completeN(h, 25)
+	lines := taskLines(h.mustRun("list", "--done"))
+
+	if len(lines) != 20 {
+		t.Fatalf("got %d task lines, want 20:\n%s", len(lines), strings.Join(lines, "\n"))
+	}
+
+	if want := "  " + times[24].Local().Format("2006-01-02 15:04") + "  Task 24"; lines[0] != want {
+		t.Fatalf("first line %q, want %q", lines[0], want)
+	}
+
+	if !strings.HasSuffix(lines[19], "  Task 05") {
+		t.Fatalf("last line %q, want Task 05", lines[19])
+	}
+}
+
+func TestListDoneWithCount(t *testing.T) {
+	h := newHarness(t)
+	completeN(h, 25)
+
+	if lines := taskLines(h.mustRun("list", "--done", "-n", "5")); len(lines) != 5 {
+		t.Fatalf("got %d task lines, want 5", len(lines))
+	}
 }
 
 func TestListShowsFocusLimit(t *testing.T) {
@@ -40,4 +95,9 @@ func TestListIsStyledOnTerminal(t *testing.T) {
 	if out := h.mustRun("list"); !strings.Contains(out, "\x1b[1m● FOCUS  1\x1b[0m") {
 		t.Fatalf("FOCUS heading not bold: %q", out)
 	}
+}
+
+func TestListCountRequiresDone(t *testing.T) {
+	h := newHarness(t)
+	h.wantErr("-n requires --done", "list", "-n", "5")
 }
