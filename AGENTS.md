@@ -12,6 +12,25 @@ Track only rules, procedures, and ADRs in git. Rules live in this file, ADRs in 
 
 Use Conventional Commits: `<type>: <summary>`, where `<type>` is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. Write the summary in lowercase imperative mood (`feat: add suru promote command`). Use the body to explain why the change was made.
 
+## Naming
+
+A task's state is a noun and an operation on it is a verb, so the two vocabularies never compete:
+
+| Kind | Form | Names |
+|---|---|---|
+| State: list section, table, config key, `list` flag | noun | `focus`, `backlog`, `done` |
+| Group of states | noun | `open` (focus and backlog: every task `list` numbers) |
+| Operation: command | verb | `promote` (backlog to focus), `demote` (focus to backlog), `complete` (focus to done) |
+| Time an operation happened: column | verb in past tense + `_at` | `promoted_at`, `completed_at` |
+
+Name a table after its state alone, without a `_tasks` suffix. A new state or operation follows the same split.
+
+## Pure core
+
+A command's logic lives in its own file in `internal/cli`, next to the command, so reading a command needs no jump to another package. Only a function that takes a `*gorm.DB` or an `Env` may touch the DB or print. Every other function is pure, takes data and returns data, and gets a test that needs no DB.
+
+`internal/view` builds the text a command shows and the command writes it. The one exception is `view.Celebrate`, which animates straight onto the writer it is given.
+
 ## Tests first
 
 Before implementing a feature, turn each acceptance criterion in its spec into a failing test. Write the implementation until the test passes. Commit only when `go test ./...` passes.
