@@ -63,7 +63,7 @@ func TestOpenTasksColors(t *testing.T) {
 
 	for _, want := range []string{
 		"\x1b[1m\x1b[36m┌ FOCUS\x1b[0m\x1b[0m",
-		"\x1b[36m│\x1b[0m  \x1b[2m1\x1b[0m  A\n",
+		"\x1b[36m│\x1b[0m  \x1b[36m1\x1b[0m  A\n",
 		"\x1b[2m┌ BACKLOG  2\x1b[0m",
 		"\x1b[2m│\x1b[0m  \x1b[2m2\x1b[0m  B\n",
 	} {

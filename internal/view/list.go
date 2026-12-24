@@ -28,12 +28,12 @@ func OpenTasks(focus, backlog []string, limit int, p Palette) string {
 		name := p.bold(p.cyan(p.corner("●") + " " + FocusSection))
 		count := p.bold(p.cyan(focusCount(len(focus), limit)))
 		heading := name + "  " + gauge(len(focus), limit, p) + count
-		sections = append(sections, heading+"\n"+items(focus, 1, width, p.rail(p.cyan), p))
+		sections = append(sections, heading+"\n"+items(focus, 1, width, p.cyan, p))
 	}
 
 	if len(backlog) > 0 {
 		heading := p.faint(fmt.Sprintf("%s %s  %d", p.corner("○"), BacklogSection, len(backlog)))
-		sections = append(sections, heading+"\n"+items(backlog, len(focus)+1, width, p.rail(p.faint), p))
+		sections = append(sections, heading+"\n"+items(backlog, len(focus)+1, width, p.faint, p))
 	}
 
 	return strings.Join(sections, "\n")
@@ -79,11 +79,11 @@ func focusCount(count, limit int) string {
 	return fmt.Sprintf("%d/%d", count, limit)
 }
 
-func items(titles []string, firstNumber, width int, rail string, p Palette) string {
+func items(titles []string, firstNumber, width int, color func(string) string, p Palette) string {
 	var b strings.Builder
 
 	for i, title := range titles {
-		fmt.Fprintf(&b, "%s%s  %s\n", rail, p.faint(fmt.Sprintf("%*d", width, firstNumber+i)), title)
+		fmt.Fprintf(&b, "%s%s  %s\n", p.rail(color), color(fmt.Sprintf("%*d", width, firstNumber+i)), title)
 	}
 
 	return b.String()
