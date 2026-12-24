@@ -13,6 +13,8 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
+var errNoTasks = errors.New("no tasks given")
+
 type Open struct {
 	Focus   []model.Focus
 	Backlog []model.Backlog
@@ -120,21 +122,8 @@ func (o Open) pickBacklog(numbers []string) ([]model.Backlog, error) {
 
 // current returns the picked tasks as they are in o, wherever they moved since.
 func (o Open) current(picked Open) (Open, error) {
-	var current Open
 	ids := picked.ids()
-
-	for _, f := range o.Focus {
-		if slices.Contains(ids, f.ID) {
-			current.Focus = append(current.Focus, f)
-		}
-	}
-
-	for _, b := range o.Backlog {
-		if slices.Contains(ids, b.ID) {
-			current.Backlog = append(current.Backlog, b)
-		}
-	}
-
+	current := o.only(ids)
 	found := current.ids()
 
 	for i, id := range ids {
@@ -144,6 +133,69 @@ func (o Open) current(picked Open) (Open, error) {
 	}
 
 	return current, nil
+}
+
+func (o Open) find(ids []string) (Open, error) {
+	if len(ids) == 0 {
+		return Open{}, errNoTasks
+	}
+
+	picked := o.only(ids)
+	found := picked.ids()
+
+	for _, id := range ids {
+		if !slices.Contains(found, id) {
+			return Open{}, fmt.Errorf("no such task: %s", id)
+		}
+	}
+
+	return picked, nil
+}
+
+func (o Open) findFocus(ids []string) ([]model.Focus, error) {
+	picked, err := o.find(ids)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if len(picked.Backlog) > 0 {
+		return nil, fmt.Errorf("not in %s: %s", view.FocusSection, picked.Backlog[0].Title)
+	}
+
+	return picked.Focus, nil
+}
+
+func (o Open) findBacklog(ids []string) ([]model.Backlog, error) {
+	picked, err := o.find(ids)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if len(picked.Focus) > 0 {
+		return nil, fmt.Errorf("not in %s: %s", view.BacklogSection, picked.Focus[0].Title)
+	}
+
+	return picked.Backlog, nil
+}
+
+func (o Open) only(ids []string) Open {
+	var only Open
+
+	for _, f := range o.Focus {
+		if slices.Contains(ids, f.ID) {
+			only.Focus = append(only.Focus, f)
+		}
+	}
+
+	for _, b := range o.Backlog {
+		if slices.Contains(ids, b.ID) {
+			only.Backlog = append(only.Backlog, b)
+		}
+	}
+
+	return only
 }
 
 func (o Open) parse(numbers []string) ([]int, error) {

@@ -21,7 +21,7 @@
           src = self;
 
           # Changes with go.mod. Set it to nixpkgs.lib.fakeHash and build to get the new value.
-          vendorHash = "sha256-c7Uliwg8KggTxNDy/mx4XaYuCQeHus+Z0+bc7JCriyc=";
+          vendorHash = "sha256-xCDDJ1BsAQUftuBvl5QIYHOUcPIdi8HYGeLWUUSAHX8=";
 
           env.CGO_ENABLED = 0;
           ldflags = [

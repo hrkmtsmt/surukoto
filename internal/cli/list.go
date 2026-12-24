@@ -12,6 +12,8 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
+const defaultDoneCount = 20
+
 func newListCmd(env Env) *cobra.Command {
 	var done bool
 	var count int
@@ -34,7 +36,7 @@ func newListCmd(env Env) *cobra.Command {
 	}
 
 	cmd.Flags().BoolVar(&done, "done", false, "show done tasks, newest first")
-	cmd.Flags().IntVarP(&count, "count", "n", 20, "number of done tasks to show")
+	cmd.Flags().IntVarP(&count, "count", "n", defaultDoneCount, "number of done tasks to show")
 	return cmd
 }
 
@@ -58,10 +60,6 @@ func runList(env Env, db *gorm.DB) error {
 }
 
 func runListDone(env Env, db *gorm.DB, count int) error {
-	if count < 1 {
-		return fmt.Errorf("invalid count: %d", count)
-	}
-
 	done, err := doneTasks(db, count)
 
 	if err != nil {
@@ -73,6 +71,10 @@ func runListDone(env Env, db *gorm.DB, count int) error {
 }
 
 func doneTasks(tx *gorm.DB, limit int) ([]model.Done, error) {
+	if limit < 1 {
+		return nil, fmt.Errorf("invalid count: %d", limit)
+	}
+
 	var done []model.Done
 	// Tasks completed together share completed_at; rowid keeps the order they had in FOCUS.
 	err := tx.Order("completed_at DESC, rowid DESC").Limit(limit).Find(&done).Error

@@ -101,6 +101,53 @@ func TestPickBacklogOnly(t *testing.T) {
 	}
 }
 
+func TestFindByID(t *testing.T) {
+	tests := []struct {
+		name    string
+		ids     []string
+		wantIDs []string
+		wantErr string
+	}{
+		{"one", []string{"b1"}, []string{"b1"}, ""},
+		{"both sections in list order", []string{"b2", "f1"}, []string{"f1", "b2"}, ""},
+		{"repeats count once", []string{"b1", "b1"}, []string{"b1"}, ""},
+		{"none", nil, nil, "no tasks given"},
+		{"unknown", []string{"b1", "x"}, nil, "no such task: x"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := sample.find(tt.ids)
+
+			if errText(err) != tt.wantErr {
+				t.Fatalf("error %q, want %q", errText(err), tt.wantErr)
+			}
+
+			if !slices.Equal(got.ids(), tt.wantIDs) {
+				t.Fatalf("ids %v, want %v", got.ids(), tt.wantIDs)
+			}
+		})
+	}
+}
+
+func TestFindInOneSection(t *testing.T) {
+	if got, err := sample.findFocus([]string{"f1"}); err != nil || !slices.Equal(got, sample.Focus) {
+		t.Fatalf("got %v, %v", got, err)
+	}
+
+	if _, err := sample.findFocus([]string{"f1", "b1"}); errText(err) != "not in FOCUS: B" {
+		t.Fatalf("got %q", errText(err))
+	}
+
+	if got, err := sample.findBacklog([]string{"b2", "b1"}); err != nil || !slices.Equal(got, sample.Backlog) {
+		t.Fatalf("got %v, %v", got, err)
+	}
+
+	if _, err := sample.findBacklog([]string{"b1", "f1"}); errText(err) != "not in BACKLOG: A" {
+		t.Fatalf("got %q", errText(err))
+	}
+}
+
 func TestNormalizeTitle(t *testing.T) {
 	if got, err := normalizeTitle("  Task A  "); got != "Task A" || err != nil {
 		t.Fatalf("got %q, %v", got, err)

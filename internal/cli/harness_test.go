@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -16,6 +17,7 @@ type harness struct {
 	t               *testing.T
 	dbPath          string
 	clock           time.Time
+	ticking         sync.Mutex
 	stdin           string
 	stdinIsTTY      bool
 	stdoutIsTTY     bool
@@ -52,17 +54,17 @@ func newHarness(t *testing.T) *harness {
 	}
 }
 
-func (h *harness) run(commandLine ...string) (string, error) {
-	h.t.Helper()
-	var out bytes.Buffer
-	e := Env{
+func (h *harness) env(stdin io.Reader, stdout io.Writer) Env {
+	return Env{
 		Version:     "1.2.3",
 		DBPath:      h.dbPath,
-		Stdin:       &answer{strings.NewReader(h.stdin), h.whileConfirming},
-		Stdout:      &out,
+		Stdin:       stdin,
+		Stdout:      stdout,
 		StdinIsTTY:  h.stdinIsTTY,
 		StdoutIsTTY: h.stdoutIsTTY,
 		Now: func() time.Time {
+			h.ticking.Lock()
+			defer h.ticking.Unlock()
 			h.clock = h.clock.Add(time.Minute)
 			return h.clock
 		},
@@ -77,7 +79,12 @@ func (h *harness) run(commandLine ...string) (string, error) {
 		},
 		Celebrate: func(io.Writer) { h.celebrated++ },
 	}
-	err := Run(commandLine, e)
+}
+
+func (h *harness) run(commandLine ...string) (string, error) {
+	h.t.Helper()
+	var out bytes.Buffer
+	err := Run(commandLine, h.env(&answer{strings.NewReader(h.stdin), h.whileConfirming}, &out))
 	return out.String(), err
 }
 

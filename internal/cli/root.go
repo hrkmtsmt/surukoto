@@ -39,7 +39,7 @@ func Run(commandLine []string, env Env) error {
 	root.SetErr(env.Stdout)
 	root.AddCommand(
 		newAddCmd(env), newListCmd(env), newPromoteCmd(env), newDemoteCmd(env),
-		newCompleteCmd(env), newEditCmd(env), newDeleteCmd(env), newConfigCmd(env),
+		newCompleteCmd(env), newEditCmd(env), newDeleteCmd(env), newConfigCmd(env), newMCPCmd(env),
 	)
 
 	return root.Execute()
