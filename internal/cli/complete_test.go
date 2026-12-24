@@ -53,18 +53,10 @@ func TestCompleteSkipsCelebrationOnPipe(t *testing.T) {
 }
 
 func TestCompleteBuildsDoneRows(t *testing.T) {
-	removed, added, err := complete(sample, []string{"1"}, at)
+	want := []model.Done{{ID: "f1", Title: "A", CreatedAt: created, CompletedAt: at}}
 
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if !slices.Equal(removed, sample.Focus) {
-		t.Fatalf("removed %v, want %v", removed, sample.Focus)
-	}
-
-	if want := []model.Done{{ID: "f1", Title: "A", CreatedAt: created, CompletedAt: at}}; !slices.Equal(added, want) {
-		t.Fatalf("added %v, want %v", added, want)
+	if got := complete(sample.Focus, at); !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }
 

@@ -19,39 +19,43 @@ func newDemoteCmd(env Env) *cobra.Command {
 }
 
 func runDemote(db *gorm.DB, numbers []string) error {
-	return db.Transaction(func(tx *gorm.DB) error {
+	_, err := demoteTasks(db, func(open Open) ([]model.Focus, error) { return open.pickFocus(numbers) })
+	return err
+}
+
+func demoteTasks(db *gorm.DB, find func(open Open) ([]model.Focus, error)) ([]model.Backlog, error) {
+	var backlog []model.Backlog
+
+	err := db.Transaction(func(tx *gorm.DB) error {
 		open, err := openTasks(tx)
 
 		if err != nil {
 			return err
 		}
 
-		removed, added, err := demote(open, numbers)
+		picked, err := find(open)
 
 		if err != nil {
 			return err
 		}
 
-		if err := tx.Delete(&removed).Error; err != nil {
+		if err := tx.Delete(&picked).Error; err != nil {
 			return err
 		}
 
-		return tx.Create(&added).Error
+		backlog = demote(picked)
+		return tx.Create(&backlog).Error
 	})
+
+	return backlog, err
 }
 
-func demote(open Open, numbers []string) (removed []model.Focus, added []model.Backlog, err error) {
-	focus, err := open.pickFocus(numbers)
+func demote(picked []model.Focus) []model.Backlog {
+	backlog := make([]model.Backlog, len(picked))
 
-	if err != nil {
-		return nil, nil, err
-	}
-
-	backlog := make([]model.Backlog, len(focus))
-
-	for i, f := range focus {
+	for i, f := range picked {
 		backlog[i] = model.Backlog{ID: f.ID, Title: f.Title, CreatedAt: f.CreatedAt}
 	}
 
-	return focus, backlog, nil
+	return backlog
 }

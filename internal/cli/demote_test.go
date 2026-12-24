@@ -22,17 +22,9 @@ func TestDemoteRejectsBacklogTask(t *testing.T) {
 }
 
 func TestDemoteBuildsBacklogRows(t *testing.T) {
-	removed, added, err := demote(sample, []string{"1"})
+	want := []model.Backlog{{ID: "f1", Title: "A", CreatedAt: created}}
 
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if !slices.Equal(removed, sample.Focus) {
-		t.Fatalf("removed %v, want %v", removed, sample.Focus)
-	}
-
-	if want := []model.Backlog{{ID: "f1", Title: "A", CreatedAt: created}}; !slices.Equal(added, want) {
-		t.Fatalf("added %v, want %v", added, want)
+	if got := demote(sample.Focus); !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }

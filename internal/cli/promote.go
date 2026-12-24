@@ -23,8 +23,21 @@ func newPromoteCmd(env Env) *cobra.Command {
 }
 
 func runPromote(env Env, db *gorm.DB, numbers []string) error {
-	return db.Transaction(func(tx *gorm.DB) error {
+	_, err := promoteTasks(env, db, func(open Open) ([]model.Backlog, error) { return open.pickBacklog(numbers) })
+	return err
+}
+
+func promoteTasks(env Env, db *gorm.DB, find func(open Open) ([]model.Backlog, error)) ([]model.Focus, error) {
+	var focus []model.Focus
+
+	err := db.Transaction(func(tx *gorm.DB) error {
 		open, err := openTasks(tx)
+
+		if err != nil {
+			return err
+		}
+
+		picked, err := find(open)
 
 		if err != nil {
 			return err
@@ -36,38 +49,34 @@ func runPromote(env Env, db *gorm.DB, numbers []string) error {
 			return err
 		}
 
-		removed, added, err := promote(open, numbers, limit, env.Now().UTC())
+		focus, err = promote(open, picked, limit, env.Now().UTC())
 
 		if err != nil {
 			return err
 		}
 
-		if err := tx.Delete(&removed).Error; err != nil {
+		if err := tx.Delete(&picked).Error; err != nil {
 			return err
 		}
 
-		return tx.Create(&added).Error
+		return tx.Create(&focus).Error
 	})
+
+	return focus, err
 }
 
-func promote(open Open, numbers []string, limit int, at time.Time) (removed []model.Backlog, added []model.Focus, err error) {
-	backlog, err := open.pickBacklog(numbers)
-
-	if err != nil {
-		return nil, nil, err
+func promote(open Open, picked []model.Backlog, limit int, at time.Time) ([]model.Focus, error) {
+	if err := checkFocusLimit(len(open.Focus), len(picked), limit); err != nil {
+		return nil, err
 	}
 
-	if err := checkFocusLimit(len(open.Focus), len(backlog), limit); err != nil {
-		return nil, nil, err
-	}
+	focus := make([]model.Focus, len(picked))
 
-	focus := make([]model.Focus, len(backlog))
-
-	for i, b := range backlog {
+	for i, b := range picked {
 		focus[i] = model.Focus{ID: b.ID, Title: b.Title, CreatedAt: b.CreatedAt, PromotedAt: at}
 	}
 
-	return backlog, focus, nil
+	return focus, nil
 }
 
 func checkFocusLimit(inFocus, promoting, limit int) error {

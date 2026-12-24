@@ -27,7 +27,8 @@ func newAddCmd(env Env) *cobra.Command {
 }
 
 func runAdd(env Env, db *gorm.DB, title string) error {
-	return insertTasks(env, db, []string{title})
+	_, err := insertTasks(env, db, []string{title})
+	return err
 }
 
 func runAddInEditor(env Env, db *gorm.DB) error {
@@ -44,18 +45,21 @@ func runAddInEditor(env Env, db *gorm.DB) error {
 		return nil
 	}
 
-	return insertTasks(env, db, titles)
+	_, err = insertTasks(env, db, titles)
+	return err
 }
 
-func insertTasks(env Env, db *gorm.DB, titles []string) error {
-	return db.Transaction(func(tx *gorm.DB) error {
+func insertTasks(env Env, db *gorm.DB, titles []string) ([]model.Backlog, error) {
+	var added []model.Backlog
+
+	err := db.Transaction(func(tx *gorm.DB) error {
 		open, err := openTasks(tx)
 
 		if err != nil {
 			return err
 		}
 
-		added, err := add(open, titles, env.Now().UTC(), newID)
+		added, err = add(open, titles, env.Now().UTC(), newID)
 
 		if err != nil {
 			return err
@@ -63,6 +67,8 @@ func insertTasks(env Env, db *gorm.DB, titles []string) error {
 
 		return tx.Create(&added).Error
 	})
+
+	return added, err
 }
 
 func add(open Open, titles []string, at time.Time, newID func() string) ([]model.Backlog, error) {

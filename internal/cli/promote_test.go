@@ -102,14 +102,10 @@ func TestPromoteWithoutLimit(t *testing.T) {
 }
 
 func TestPromoteBuildsFocusRows(t *testing.T) {
-	removed, added, err := promote(sample, []string{"3", "2"}, 0, at)
+	got, err := promote(sample, sample.Backlog, 0, at)
 
 	if err != nil {
 		t.Fatal(err)
-	}
-
-	if !slices.Equal(removed, sample.Backlog) {
-		t.Fatalf("removed %v, want %v", removed, sample.Backlog)
 	}
 
 	want := []model.Focus{
@@ -117,13 +113,13 @@ func TestPromoteBuildsFocusRows(t *testing.T) {
 		{ID: "b2", Title: "C", CreatedAt: created, PromotedAt: at},
 	}
 
-	if !slices.Equal(added, want) {
-		t.Fatalf("added %v, want %v", added, want)
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }
 
 func TestPromoteChecksTheLimit(t *testing.T) {
-	_, _, err := promote(sample, []string{"2", "3"}, 2, at)
+	_, err := promote(sample, sample.Backlog, 2, at)
 
 	if errText(err) != "focus limit exceeded: 1 in FOCUS + 2 to promote > 2" {
 		t.Fatalf("got %q", errText(err))

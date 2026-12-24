@@ -26,7 +26,8 @@ func newEditCmd(env Env) *cobra.Command {
 }
 
 func runEdit(db *gorm.DB, number, title string) error {
-	return renameTask(db, title, func(open Open) (Open, error) { return open.pick([]string{number}) })
+	_, err := renameTask(db, title, func(open Open) (Open, error) { return open.pick([]string{number}) })
+	return err
 }
 
 func runEditInEditor(env Env, db *gorm.DB, number string) error {
@@ -55,11 +56,14 @@ func runEditInEditor(env Env, db *gorm.DB, number string) error {
 		return nil
 	}
 
-	return renameTask(db, lines[0], func(open Open) (Open, error) { return open.current(target) })
+	_, err = renameTask(db, lines[0], func(open Open) (Open, error) { return open.current(target) })
+	return err
 }
 
-func renameTask(db *gorm.DB, title string, find func(open Open) (Open, error)) error {
-	return db.Transaction(func(tx *gorm.DB) error {
+func renameTask(db *gorm.DB, title string, find func(open Open) (Open, error)) (Open, error) {
+	var renamed Open
+
+	err := db.Transaction(func(tx *gorm.DB) error {
 		open, err := openTasks(tx)
 
 		if err != nil {
@@ -72,7 +76,7 @@ func renameTask(db *gorm.DB, title string, find func(open Open) (Open, error)) e
 			return err
 		}
 
-		renamed, err := rename(open, target, title)
+		renamed, err = rename(open, target, title)
 
 		if err != nil {
 			return err
@@ -92,6 +96,8 @@ func renameTask(db *gorm.DB, title string, find func(open Open) (Open, error)) e
 
 		return nil
 	})
+
+	return renamed, err
 }
 
 func rename(open, target Open, title string) (Open, error) {

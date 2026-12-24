@@ -23,28 +23,7 @@ func newCompleteCmd(env Env) *cobra.Command {
 }
 
 func runComplete(env Env, db *gorm.DB, numbers []string) error {
-	var done []model.Done
-
-	err := db.Transaction(func(tx *gorm.DB) error {
-		open, err := openTasks(tx)
-
-		if err != nil {
-			return err
-		}
-
-		removed, added, err := complete(open, numbers, env.Now().UTC())
-
-		if err != nil {
-			return err
-		}
-
-		if err := tx.Delete(&removed).Error; err != nil {
-			return err
-		}
-
-		done = added
-		return tx.Create(&added).Error
-	})
+	done, err := completeTasks(env, db, func(open Open) ([]model.Focus, error) { return open.pickFocus(numbers) })
 
 	if err != nil {
 		return err
@@ -58,18 +37,39 @@ func runComplete(env Env, db *gorm.DB, numbers []string) error {
 	return nil
 }
 
-func complete(open Open, numbers []string, at time.Time) (removed []model.Focus, added []model.Done, err error) {
-	focus, err := open.pickFocus(numbers)
+func completeTasks(env Env, db *gorm.DB, find func(open Open) ([]model.Focus, error)) ([]model.Done, error) {
+	var done []model.Done
 
-	if err != nil {
-		return nil, nil, err
-	}
+	err := db.Transaction(func(tx *gorm.DB) error {
+		open, err := openTasks(tx)
 
-	done := make([]model.Done, len(focus))
+		if err != nil {
+			return err
+		}
 
-	for i, f := range focus {
+		picked, err := find(open)
+
+		if err != nil {
+			return err
+		}
+
+		if err := tx.Delete(&picked).Error; err != nil {
+			return err
+		}
+
+		done = complete(picked, env.Now().UTC())
+		return tx.Create(&done).Error
+	})
+
+	return done, err
+}
+
+func complete(picked []model.Focus, at time.Time) []model.Done {
+	done := make([]model.Done, len(picked))
+
+	for i, f := range picked {
 		done[i] = model.Done{ID: f.ID, Title: f.Title, CreatedAt: f.CreatedAt, CompletedAt: at}
 	}
 
-	return focus, done, nil
+	return done
 }
