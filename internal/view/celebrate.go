@@ -30,6 +30,7 @@ type frame struct {
 	delay time.Duration
 }
 
+// Celebrate leaves its line open, and Completed finishes it with the tasks.
 func Celebrate(w io.Writer, width int, sleep func(time.Duration)) {
 	fmt.Fprint(w, "\x1b[?25l")
 	defer fmt.Fprint(w, "\x1b[?25h")
@@ -38,8 +39,6 @@ func Celebrate(w io.Writer, width int, sleep func(time.Duration)) {
 		fmt.Fprint(w, "\r\x1b[2K"+f.text)
 		sleep(f.delay)
 	}
-
-	fmt.Fprint(w, "\n")
 }
 
 func frames(width int) []frame {

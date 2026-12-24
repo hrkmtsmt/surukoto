@@ -138,12 +138,12 @@ func TestRainbowKeepsColorsWhileTyping(t *testing.T) {
 	}
 }
 
-func TestCelebrationLeavesMessageOnItsOwnLine(t *testing.T) {
+func TestCelebrationLeavesTheLineOpenForTheTasks(t *testing.T) {
 	var b strings.Builder
 	Celebrate(&b, 80, func(time.Duration) {})
 	out := plain(b.String())
 
-	if strings.Count(out, "\n") != 1 || !strings.HasSuffix(out, celebrationMessage+"\n") {
-		t.Fatalf("want the message alone on one finished line, got %q", out)
+	if strings.Contains(out, "\n") || !strings.HasSuffix(out, "\r"+celebrationMessage) {
+		t.Fatalf("want the message alone on an unfinished line, got %q", out)
 	}
 }

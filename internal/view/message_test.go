@@ -29,9 +29,22 @@ func TestCompleted(t *testing.T) {
 	}
 }
 
+func TestCompletedContinuesTheCelebrationLine(t *testing.T) {
+	done := []model.Done{{Title: "A"}, {Title: "B"}}
+	want := "Congratulations!  ✓ A\n                  ✓ B\n"
+
+	if got := celebrationMessage + plain(Completed(done, Colored)); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+
+	if got := Completed(done, Plain); got != "Completed: A\nCompleted: B\n" {
+		t.Fatalf("piped: %q", got)
+	}
+}
+
 func TestMessagesOnTerminal(t *testing.T) {
 	tests := []struct{ name, got, want string }{
-		{"completed", Completed([]model.Done{{Title: "A"}}, Colored), "\x1b[32m✓ Completed:\x1b[0m A\n"},
+		{"completed", Completed([]model.Done{{Title: "A"}}, Colored), "  \x1b[32m✓\x1b[0m A\n"},
 		{"deleted", Deleted([]string{"A"}, Colored), "\x1b[31m✗ Deleted:\x1b[0m A\n"},
 		{"prompt", DeletePrompt([]string{"A"}, Colored), "\x1b[31m│\x1b[0m  A\nDelete 1 task? [y/N] "},
 		{"NO_COLOR", Deleted([]string{"A"}, Styled), "✗ Deleted: A\n"},

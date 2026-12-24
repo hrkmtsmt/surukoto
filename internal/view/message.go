@@ -16,11 +16,25 @@ const (
 func Completed(done []model.Done, p Palette) string {
 	var b strings.Builder
 
-	for _, d := range done {
-		fmt.Fprintf(&b, "%s %s\n", p.green(p.mark("✓")+"Completed:"), d.Title)
+	for i, d := range done {
+		b.WriteString(completedLabel(i, p) + " " + d.Title + "\n")
 	}
 
 	return b.String()
+}
+
+func completedLabel(index int, p Palette) string {
+	if !p.decorated {
+		return "Completed:"
+	}
+
+	gap := "  "
+
+	if index > 0 {
+		gap += strings.Repeat(" ", len(celebrationMessage))
+	}
+
+	return gap + p.green("✓")
 }
 
 func DeletePrompt(titles []string, p Palette) string {
