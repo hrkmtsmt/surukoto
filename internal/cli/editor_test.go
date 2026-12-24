@@ -26,3 +26,11 @@ func TestParseLines(t *testing.T) {
 		t.Fatalf("got %q, want none", got)
 	}
 }
+
+func TestParseLinesKeepsHashWithoutSpace(t *testing.T) {
+	got := parseLines("#123 fix\n#\n# note\n#tag\n")
+
+	if want := []string{"#123 fix", "#tag"}; !slices.Equal(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}

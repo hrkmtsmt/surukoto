@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	addTemplate  = "\n# Enter task titles, one per line.\n# Lines starting with '#' are ignored. An empty file aborts.\n"
-	editTemplate = "\n\n# Enter the new title on the first line.\n# Lines starting with '#' are ignored. An empty file aborts.\n"
+	addTemplate  = "\n# Enter task titles, one per line.\n# Lines starting with '# ' are ignored. An empty file aborts.\n"
+	editTemplate = "\n\n# Enter the new title on the first line.\n# Lines starting with '# ' are ignored. An empty file aborts.\n"
 )
 
 func OpenEditor(initial string) (string, error) {
@@ -54,7 +54,7 @@ func parseLines(text string) []string {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
 
-		if line == "" || strings.HasPrefix(line, "#") {
+		if line == "" || line == "#" || strings.HasPrefix(line, "# ") {
 			continue
 		}
 

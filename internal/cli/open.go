@@ -147,6 +147,10 @@ func normalizeTitle(raw string) (string, error) {
 		return "", errors.New("title is empty")
 	}
 
+	if strings.ContainsAny(title, "\r\n") {
+		return "", errors.New("title has a line break")
+	}
+
 	return title, nil
 }
 

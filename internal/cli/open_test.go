@@ -109,4 +109,10 @@ func TestNormalizeTitle(t *testing.T) {
 	if _, err := normalizeTitle("  "); errText(err) != "title is empty" {
 		t.Fatalf("got %q", errText(err))
 	}
+
+	for _, raw := range []string{"two\nlines", "two\rlines"} {
+		if _, err := normalizeTitle(raw); errText(err) != "title has a line break" {
+			t.Fatalf("%q: got %q", raw, errText(err))
+		}
+	}
 }

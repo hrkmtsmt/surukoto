@@ -121,3 +121,11 @@ func TestRenameRejects(t *testing.T) {
 		})
 	}
 }
+
+func TestEditFromEditorKeepsATitleStartingWithHash(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "#123 fix")
+	h.editorOut = "#123 fix login\n\n# Enter the new title on the first line.\n"
+	h.mustRun("edit", "1")
+	h.wantList("○ BACKLOG  1\n  1  #123 fix login\n")
+}
