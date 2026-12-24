@@ -8,7 +8,7 @@ import (
 
 func TestMissingDBIsCreatedWithTables(t *testing.T) {
 	h := newHarness(t)
-	h.mustRun()
+	h.mustRun("list")
 
 	if _, err := os.Stat(h.dbPath); err != nil {
 		t.Fatalf("db not created: %v", err)

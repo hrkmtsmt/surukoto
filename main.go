@@ -28,9 +28,11 @@ func main() {
 	}
 
 	env := cli.Env{
-		DBPath: filepath.Join(dataHome, "surukoto", "surukoto.db"),
-		Stdin:  os.Stdin,
-		Stdout: os.Stdout,
+		DBPath:      filepath.Join(dataHome, "surukoto", "surukoto.db"),
+		Stdin:       os.Stdin,
+		Stdout:      os.Stdout,
+		StdoutIsTTY: term.IsTerminal(int(os.Stdout.Fd())),
+		NoColor:     noColor,
 	}
 
 	if err := cli.Run(os.Args[1:], env); err != nil {

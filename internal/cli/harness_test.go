@@ -9,9 +9,10 @@ import (
 )
 
 type harness struct {
-	t      *testing.T
-	dbPath string
-	stdin  string
+	t           *testing.T
+	dbPath      string
+	stdin       string
+	stdoutIsTTY bool
 }
 
 func newHarness(t *testing.T) *harness {
@@ -26,9 +27,10 @@ func (h *harness) run(commandLine ...string) (string, error) {
 	h.t.Helper()
 	var out bytes.Buffer
 	e := Env{
-		DBPath: h.dbPath,
-		Stdin:  strings.NewReader(h.stdin),
-		Stdout: &out,
+		DBPath:      h.dbPath,
+		Stdin:       strings.NewReader(h.stdin),
+		Stdout:      &out,
+		StdoutIsTTY: h.stdoutIsTTY,
 	}
 	err := Run(commandLine, e)
 	return out.String(), err
@@ -55,6 +57,19 @@ func (h *harness) wantErr(want string, commandLine ...string) {
 
 	if err.Error() != want {
 		h.t.Fatalf("suru %s: got error %q, want %q", strings.Join(commandLine, " "), err.Error(), want)
+	}
+}
+
+func (h *harness) list() string {
+	h.t.Helper()
+	return h.mustRun("list")
+}
+
+func (h *harness) wantList(want string) {
+	h.t.Helper()
+
+	if got := h.list(); got != want {
+		h.t.Fatalf("list output:\ngot:\n%s\nwant:\n%s", got, want)
 	}
 }
 

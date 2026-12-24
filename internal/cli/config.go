@@ -116,3 +116,13 @@ func readConfig(tx *gorm.DB, key string) (*string, error) {
 
 	return &entry.Value, nil
 }
+
+func focusLimit(tx *gorm.DB) (int, error) {
+	value, err := readConfig(tx, config.FocusLimit)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return config.ParseFocusLimit(value)
+}

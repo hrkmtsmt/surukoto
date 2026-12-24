@@ -14,9 +14,11 @@ import (
 )
 
 type Env struct {
-	DBPath string
-	Stdin  io.Reader
-	Stdout io.Writer
+	DBPath      string
+	Stdin       io.Reader
+	Stdout      io.Writer
+	StdoutIsTTY bool
+	NoColor     bool
 }
 
 func Run(commandLine []string, env Env) error {
@@ -55,6 +57,7 @@ func Run(commandLine []string, env Env) error {
 	root.SetOut(env.Stdout)
 	root.SetErr(env.Stdout)
 	root.AddCommand(
+		newListCmd(env, db),
 		newConfigCmd(env, db),
 	)
 
