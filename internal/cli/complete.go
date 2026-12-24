@@ -54,7 +54,7 @@ func runComplete(env Env, db *gorm.DB, numbers []string) error {
 		env.Celebrate(env.Stdout)
 	}
 
-	fmt.Fprint(env.Stdout, view.Completed(done))
+	fmt.Fprint(env.Stdout, view.Completed(done, env.palette()))
 	return nil
 }
 

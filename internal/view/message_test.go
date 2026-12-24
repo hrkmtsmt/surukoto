@@ -8,24 +8,41 @@ import (
 )
 
 func TestDeletePrompt(t *testing.T) {
-	if got, want := DeletePrompt([]string{"A"}), "  A\nDelete 1 task? [y/N] "; got != want {
+	if got, want := DeletePrompt([]string{"A"}, Plain), "  A\nDelete 1 task? [y/N] "; got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 
-	if got, want := DeletePrompt([]string{"A", "B"}), "  A\n  B\nDelete 2 tasks? [y/N] "; got != want {
+	if got, want := DeletePrompt([]string{"A", "B"}, Plain), "  A\n  B\nDelete 2 tasks? [y/N] "; got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
 
 func TestDeleted(t *testing.T) {
-	if got, want := Deleted([]string{"A", "B"}), "Deleted: A\nDeleted: B\n"; got != want {
+	if got, want := Deleted([]string{"A", "B"}, Plain), "Deleted: A\nDeleted: B\n"; got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
 
 func TestCompleted(t *testing.T) {
-	if got, want := Completed([]model.Done{{Title: "A"}}), "Completed: A\n"; got != want {
+	if got, want := Completed([]model.Done{{Title: "A"}}, Plain), "Completed: A\n"; got != want {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestMessagesOnTerminal(t *testing.T) {
+	tests := []struct{ name, got, want string }{
+		{"completed", Completed([]model.Done{{Title: "A"}}, Colored), "\x1b[32m✓ Completed:\x1b[0m A\n"},
+		{"deleted", Deleted([]string{"A"}, Colored), "\x1b[31m✗ Deleted:\x1b[0m A\n"},
+		{"prompt", DeletePrompt([]string{"A"}, Colored), "\x1b[31m│\x1b[0m  A\nDelete 1 task? [y/N] "},
+		{"NO_COLOR", Deleted([]string{"A"}, Styled), "✗ Deleted: A\n"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.got != tt.want {
+				t.Fatalf("got %q, want %q", tt.got, tt.want)
+			}
+		})
 	}
 }
 

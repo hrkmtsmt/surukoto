@@ -75,7 +75,7 @@ func runDelete(env Env, db *gorm.DB, numbers []string) error {
 		return err
 	}
 
-	fmt.Fprint(env.Stdout, view.Deleted(picked.titles()))
+	fmt.Fprint(env.Stdout, view.Deleted(picked.titles(), env.palette()))
 	return nil
 }
 
@@ -102,7 +102,7 @@ func runForceDelete(env Env, db *gorm.DB, numbers []string) error {
 		return err
 	}
 
-	fmt.Fprint(env.Stdout, view.Deleted(picked.titles()))
+	fmt.Fprint(env.Stdout, view.Deleted(picked.titles(), env.palette()))
 	return nil
 }
 
@@ -117,7 +117,7 @@ func deleteRows(tx *gorm.DB, picked Open) error {
 }
 
 func confirm(env Env, titles []string) bool {
-	fmt.Fprint(env.Stdout, view.DeletePrompt(titles))
+	fmt.Fprint(env.Stdout, view.DeletePrompt(titles, env.palette()))
 	answer, _ := bufio.NewReader(env.Stdin).ReadString('\n')
 	return strings.ToLower(strings.TrimSpace(answer)) == "y"
 }

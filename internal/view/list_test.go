@@ -46,11 +46,58 @@ func TestOpenTasksAlignsNumbers(t *testing.T) {
 	}
 }
 
-func TestOpenTasksStyled(t *testing.T) {
-	want := "\x1b[1m● FOCUS  1\x1b[0m\n  \x1b[2m1\x1b[0m  A\n\n○ BACKLOG  2\n  \x1b[2m2\x1b[0m  B\n  \x1b[2m3\x1b[0m  C\n"
+func TestOpenTasksOnTerminal(t *testing.T) {
+	want := "● FOCUS  ■□□ 1/3\n│  1  A\n\n○ BACKLOG  2\n│  2  B\n│  3  C\n"
 
-	if got := OpenTasks(focus, backlog, 0, Colored); got != want {
-		t.Fatalf("got %q\nwant %q", got, want)
+	if got := plain(OpenTasks(focus, backlog, 3, Colored)); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+
+	if got := plain(OpenTasks(focus, nil, 0, Colored)); got != "● FOCUS  1\n│  1  A\n" {
+		t.Fatalf("no limit: %q", got)
+	}
+}
+
+func TestOpenTasksColors(t *testing.T) {
+	got := OpenTasks(focus, backlog, 0, Colored)
+
+	for _, want := range []string{
+		"\x1b[1m\x1b[36m● FOCUS\x1b[0m\x1b[0m",
+		"\x1b[36m│\x1b[0m  \x1b[2m1\x1b[0m  A\n",
+		"\x1b[2m○ BACKLOG  2\x1b[0m",
+		"\x1b[2m│\x1b[0m  \x1b[2m2\x1b[0m  B\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in %q", want, got)
+		}
+	}
+}
+
+func TestGauge(t *testing.T) {
+	tests := []struct {
+		name         string
+		count, limit int
+		want         string
+	}{
+		{"no limit", 2, 0, ""},
+		{"part", 2, 3, "■■□ "},
+		{"full", 3, 3, "■■■ "},
+		{"over a lowered limit", 5, 3, "■■■ "},
+		{"scaled", 10, 20, "■■■■■□□□□□ "},
+		{"scaled, one task", 1, 100, "■□□□□□□□□□ "},
+		{"scaled, one slot left", 99, 100, "■■■■■■■■■□ "},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := plain(gauge(tt.count, tt.limit, Colored)); got != tt.want {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+
+	if got := gauge(2, 3, Plain); got != "" {
+		t.Fatalf("piped: %q", got)
 	}
 }
 
@@ -70,7 +117,7 @@ func TestDoneTasks(t *testing.T) {
 
 func TestDoneTasksStyled(t *testing.T) {
 	done := []model.Done{{Title: "A", CompletedAt: time.Date(2026, 12, 15, 9, 4, 0, 0, time.UTC)}}
-	want := "\x1b[32m✓\x1b[0m \x1b[1mDONE  2026-12-15 (Tue)\x1b[0m\n  \x1b[2m2026-12-15 09:04\x1b[0m  A\n"
+	want := "\x1b[1m\x1b[32m✓ DONE  2026-12-15 (Tue)\x1b[0m\x1b[0m\n\x1b[32m│\x1b[0m  \x1b[2m09:04\x1b[0m  A\n"
 
 	if got := DoneTasks(done, time.UTC, Colored); got != want {
 		t.Fatalf("got %q\nwant %q", got, want)

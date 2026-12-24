@@ -13,21 +13,21 @@ const (
 	EditAborted   = "Aborted: no title entered.\n"
 )
 
-func Completed(done []model.Done) string {
+func Completed(done []model.Done, p Palette) string {
 	var b strings.Builder
 
 	for _, d := range done {
-		fmt.Fprintf(&b, "Completed: %s\n", d.Title)
+		fmt.Fprintf(&b, "%s %s\n", p.green(p.mark("✓")+"Completed:"), d.Title)
 	}
 
 	return b.String()
 }
 
-func DeletePrompt(titles []string) string {
+func DeletePrompt(titles []string, p Palette) string {
 	var b strings.Builder
 
 	for _, title := range titles {
-		fmt.Fprintf(&b, "  %s\n", title)
+		fmt.Fprintf(&b, "%s%s\n", p.rail(p.red), title)
 	}
 
 	noun := "tasks"
@@ -40,11 +40,11 @@ func DeletePrompt(titles []string) string {
 	return b.String()
 }
 
-func Deleted(titles []string) string {
+func Deleted(titles []string, p Palette) string {
 	var b strings.Builder
 
 	for _, title := range titles {
-		fmt.Fprintf(&b, "Deleted: %s\n", title)
+		fmt.Fprintf(&b, "%s %s\n", p.red(p.mark("✗")+"Deleted:"), title)
 	}
 
 	return b.String()

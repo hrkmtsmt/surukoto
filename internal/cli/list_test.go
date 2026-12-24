@@ -92,8 +92,8 @@ func TestListIsStyledOnTerminal(t *testing.T) {
 	h.seed(1, "Task A")
 	h.stdoutIsTTY = true
 
-	if out := h.mustRun("list"); !strings.Contains(out, "\x1b[1m● FOCUS  1\x1b[0m") {
-		t.Fatalf("FOCUS heading not bold: %q", out)
+	if out := h.mustRun("list"); !strings.Contains(out, "\x1b[1m\x1b[36m● FOCUS\x1b[0m\x1b[0m") {
+		t.Fatalf("FOCUS heading not bold and cyan: %q", out)
 	}
 }
 

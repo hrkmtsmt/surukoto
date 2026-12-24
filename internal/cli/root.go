@@ -6,6 +6,8 @@ import (
 
 	"github.com/oklog/ulid/v2"
 	"github.com/spf13/cobra"
+
+	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
 type Env struct {
@@ -41,6 +43,10 @@ func Run(commandLine []string, env Env) error {
 	)
 
 	return root.Execute()
+}
+
+func (env Env) palette() view.Palette {
+	return view.PaletteFor(view.Output{IsTerminal: env.StdoutIsTTY, NoColor: env.NoColor})
 }
 
 func newID() string { return ulid.Make().String() }

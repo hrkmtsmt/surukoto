@@ -53,8 +53,7 @@ func runList(env Env, db *gorm.DB) error {
 
 	titles := open.titles()
 	split := len(open.Focus)
-	palette := view.PaletteFor(view.Output{IsTerminal: env.StdoutIsTTY, NoColor: env.NoColor})
-	fmt.Fprint(env.Stdout, view.OpenTasks(titles[:split], titles[split:], limit, palette))
+	fmt.Fprint(env.Stdout, view.OpenTasks(titles[:split], titles[split:], limit, env.palette()))
 	return nil
 }
 
@@ -69,8 +68,7 @@ func runListDone(env Env, db *gorm.DB, count int) error {
 		return err
 	}
 
-	palette := view.PaletteFor(view.Output{IsTerminal: env.StdoutIsTTY, NoColor: env.NoColor})
-	fmt.Fprint(env.Stdout, view.DoneTasks(done, time.Local, palette))
+	fmt.Fprint(env.Stdout, view.DoneTasks(done, time.Local, env.palette()))
 	return nil
 }
 

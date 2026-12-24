@@ -25,13 +25,15 @@ func OpenTasks(focus, backlog []string, limit int, p Palette) string {
 	var sections []string
 
 	if len(focus) > 0 {
-		heading := p.bold(fmt.Sprintf("● %s  %s", FocusSection, focusCount(len(focus), limit)))
-		sections = append(sections, heading+"\n"+items(focus, 1, width, p))
+		name := p.bold(p.cyan("● " + FocusSection))
+		count := p.bold(p.cyan(focusCount(len(focus), limit)))
+		heading := name + "  " + gauge(len(focus), limit, p) + count
+		sections = append(sections, heading+"\n"+items(focus, 1, width, p.rail(p.cyan), p))
 	}
 
 	if len(backlog) > 0 {
-		heading := fmt.Sprintf("○ %s  %d", BacklogSection, len(backlog))
-		sections = append(sections, heading+"\n"+items(backlog, len(focus)+1, width, p))
+		heading := p.faint(fmt.Sprintf("○ %s  %d", BacklogSection, len(backlog)))
+		sections = append(sections, heading+"\n"+items(backlog, len(focus)+1, width, p.rail(p.faint), p))
 	}
 
 	return strings.Join(sections, "\n")
@@ -50,14 +52,23 @@ func DoneTasks(done []model.Done, loc *time.Location, p Palette) string {
 		}
 
 		if date != previous {
-			fmt.Fprintf(&b, "%s %s\n", p.green("✓"), p.bold("DONE  "+date))
+			b.WriteString(p.bold(p.green("✓ DONE  "+date)) + "\n")
 		}
 
-		fmt.Fprintf(&b, "  %s  %s\n", p.faint(at.Format("2006-01-02 15:04")), d.Title)
+		fmt.Fprintf(&b, "%s%s  %s\n", p.rail(p.green), p.faint(at.Format(doneLayout(p))), d.Title)
 		previous = date
 	}
 
 	return b.String()
+}
+
+// A piped line may be read without its heading, so it carries the date itself.
+func doneLayout(p Palette) string {
+	if p.decorated {
+		return "15:04"
+	}
+
+	return "2006-01-02 15:04"
 }
 
 func focusCount(count, limit int) string {
@@ -68,11 +79,11 @@ func focusCount(count, limit int) string {
 	return fmt.Sprintf("%d/%d", count, limit)
 }
 
-func items(titles []string, firstNumber, width int, p Palette) string {
+func items(titles []string, firstNumber, width int, rail string, p Palette) string {
 	var b strings.Builder
 
 	for i, title := range titles {
-		fmt.Fprintf(&b, "  %s  %s\n", p.faint(fmt.Sprintf("%*d", width, firstNumber+i)), title)
+		fmt.Fprintf(&b, "%s%s  %s\n", rail, p.faint(fmt.Sprintf("%*d", width, firstNumber+i)), title)
 	}
 
 	return b.String()
