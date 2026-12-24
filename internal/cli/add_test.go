@@ -14,6 +14,14 @@ func TestAddAppendsToBacklog(t *testing.T) {
 	h.wantList("○ BACKLOG  2\n  1  Task A\n  2  Task B\n")
 }
 
+func TestAddRejectsDuplicateInFocusOrBacklog(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A", "Task B")
+	h.wantErr("task already exists: Task A", "add", "Task A")
+	h.wantErr("task already exists: Task B", "add", "Task B")
+	h.wantList("● FOCUS  1\n  1  Task A\n\n○ BACKLOG  1\n  2  Task B\n")
+}
+
 func TestAddRejectsEmptyTitle(t *testing.T) {
 	h := newHarness(t)
 	h.wantErr("title is empty", "add", "  ")

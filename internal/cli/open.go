@@ -3,11 +3,14 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 
 	"gorm.io/gorm"
 
 	"github.com/hrkmtsmt/surukoto/internal/model"
+	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
 type Open struct {
@@ -38,6 +41,48 @@ func (o Open) titles() []string {
 	}
 
 	return titles
+}
+
+func (o Open) pickBacklog(numbers []string) ([]model.Backlog, error) {
+	parsed, err := o.parse(numbers)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var picked []model.Backlog
+
+	for _, n := range parsed {
+		if n <= len(o.Focus) {
+			return nil, fmt.Errorf("not in %s: %d", view.BacklogSection, n)
+		}
+
+		picked = append(picked, o.Backlog[n-1-len(o.Focus)])
+	}
+
+	return picked, nil
+}
+
+func (o Open) parse(numbers []string) ([]int, error) {
+	count := len(o.Focus) + len(o.Backlog)
+	var parsed []int
+
+	for _, number := range numbers {
+		n, err := strconv.Atoi(number)
+
+		if err != nil {
+			return nil, fmt.Errorf("invalid number: %s", number)
+		}
+
+		if n < 1 || n > count {
+			return nil, fmt.Errorf("no such task: %d", n)
+		}
+
+		parsed = append(parsed, n)
+	}
+
+	slices.Sort(parsed)
+	return slices.Compact(parsed), nil
 }
 
 func normalizeTitle(raw string) (string, error) {

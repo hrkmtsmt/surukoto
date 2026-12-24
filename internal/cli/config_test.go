@@ -51,6 +51,14 @@ func TestConfigRejectsUnknownKey(t *testing.T) {
 	h.wantErr("unknown config key: foo", "config", "foo")
 }
 
+func TestConfigLimitBelowCurrentKeepsTasks(t *testing.T) {
+	h := newHarness(t)
+	h.seed(4, "A", "B", "C", "D", "E")
+	h.mustRun("config", "focus.limit", "3")
+	h.wantList("● FOCUS  4/3\n  1  A\n  2  B\n  3  C\n  4  D\n\n○ BACKLOG  1\n  5  E\n")
+	h.wantErr("focus limit reached (4/3)", "promote", "5")
+}
+
 func TestConfigUsageErrors(t *testing.T) {
 	h := newHarness(t)
 	h.wantErr("usage: suru config --unset <key>", "config", "--unset")

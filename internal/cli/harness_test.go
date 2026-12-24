@@ -3,7 +3,9 @@ package cli
 import (
 	"bytes"
 	"database/sql"
+	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -86,6 +88,18 @@ func (h *harness) wantList(want string) {
 	}
 }
 
+func (h *harness) seed(focus int, titles ...string) {
+	h.t.Helper()
+
+	for _, title := range titles {
+		h.mustRun("add", title)
+	}
+
+	for i := 0; i < focus; i++ {
+		h.mustRun("promote", fmt.Sprint(i+1))
+	}
+}
+
 func (h *harness) db() *sql.DB {
 	h.t.Helper()
 	db, err := sql.Open("sqlite", h.dbPath)
@@ -96,4 +110,43 @@ func (h *harness) db() *sql.DB {
 
 	h.t.Cleanup(func() { db.Close() })
 	return db
+}
+
+func (h *harness) titles(table string) []string {
+	h.t.Helper()
+	rows, err := h.db().Query("SELECT title FROM " + table + " ORDER BY id")
+
+	if err != nil {
+		h.t.Fatal(err)
+	}
+
+	defer rows.Close()
+	var titles []string
+
+	for rows.Next() {
+		var title string
+		rows.Scan(&title)
+		titles = append(titles, title)
+	}
+
+	return titles
+}
+
+func (h *harness) id(table, title string) string {
+	h.t.Helper()
+	var id string
+
+	if err := h.db().QueryRow("SELECT id FROM "+table+" WHERE title = ?", title).Scan(&id); err != nil {
+		h.t.Fatal(err)
+	}
+
+	return id
+}
+
+func (h *harness) wantTitles(table string, want ...string) {
+	h.t.Helper()
+
+	if got := h.titles(table); !slices.Equal(got, want) {
+		h.t.Fatalf("%s holds %q, want %q", table, got, want)
+	}
 }

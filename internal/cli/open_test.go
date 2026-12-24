@@ -43,6 +43,18 @@ func TestTitlesInListOrder(t *testing.T) {
 	}
 }
 
+func TestPickBacklogOnly(t *testing.T) {
+	got, err := sample.pickBacklog([]string{"3", "2"})
+
+	if err != nil || len(got) != 2 || got[0].ID != "b1" || got[1].ID != "b2" {
+		t.Fatalf("got %v, %v", got, err)
+	}
+
+	if _, err := sample.pickBacklog([]string{"2", "1"}); errText(err) != "not in BACKLOG: 1" {
+		t.Fatalf("got %q", errText(err))
+	}
+}
+
 func TestNormalizeTitle(t *testing.T) {
 	if got, err := normalizeTitle("  Task A  "); got != "Task A" || err != nil {
 		t.Fatalf("got %q, %v", got, err)
