@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"fmt"
+	"io"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -19,6 +20,7 @@ type harness struct {
 	stdoutIsTTY bool
 	editorOut   string
 	editorIn    []string
+	celebrated  int
 }
 
 func newHarness(t *testing.T) *harness {
@@ -46,6 +48,7 @@ func (h *harness) run(commandLine ...string) (string, error) {
 			h.editorIn = append(h.editorIn, initial)
 			return h.editorOut, nil
 		},
+		Celebrate: func(io.Writer) { h.celebrated++ },
 	}
 	err := Run(commandLine, e)
 	return out.String(), err

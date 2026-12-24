@@ -29,6 +29,28 @@ func TestCompleteRejectsBacklogTask(t *testing.T) {
 	h.wantErr("not in FOCUS: 3", "complete", "3")
 }
 
+func TestCompleteCelebratesOnTerminal(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A")
+	h.stdoutIsTTY = true
+	h.mustRun("complete", "1")
+
+	if h.celebrated != 1 {
+		t.Fatalf("celebration shown %d times, want 1", h.celebrated)
+	}
+}
+
+func TestCompleteSkipsCelebrationOnPipe(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A")
+	h.stdoutIsTTY = false
+	h.mustRun("complete", "1")
+
+	if h.celebrated != 0 {
+		t.Fatalf("celebration shown %d times, want 0", h.celebrated)
+	}
+}
+
 func TestCompleteBuildsDoneRows(t *testing.T) {
 	removed, added, err := complete(sample, []string{"1"}, at, ids("x"))
 

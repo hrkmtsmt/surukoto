@@ -23,6 +23,7 @@ type Env struct {
 	NoColor     bool
 	Now         func() time.Time
 	Editor      func(initial string) (string, error)
+	Celebrate   func(w io.Writer)
 }
 
 func Run(commandLine []string, env Env) error {

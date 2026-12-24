@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -36,10 +37,21 @@ func main() {
 		NoColor:     noColor,
 		Now:         time.Now,
 		Editor:      cli.OpenEditor,
+		Celebrate:   func(w io.Writer) { view.Celebrate(w, terminalWidth(), time.Sleep) },
 	}
 
 	if err := cli.Run(os.Args[1:], env); err != nil {
 		fmt.Fprint(os.Stderr, view.Error(err, errorPalette))
 		os.Exit(1)
 	}
+}
+
+func terminalWidth() int {
+	width, _, err := term.GetSize(int(os.Stdout.Fd()))
+
+	if err != nil || width == 0 {
+		return 80
+	}
+
+	return width
 }

@@ -50,6 +50,10 @@ func runComplete(env Env, db *gorm.DB, numbers []string) error {
 		return err
 	}
 
+	if env.StdoutIsTTY {
+		env.Celebrate(env.Stdout)
+	}
+
 	fmt.Fprint(env.Stdout, view.Completed(done))
 	return nil
 }
