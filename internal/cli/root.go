@@ -62,7 +62,7 @@ func Run(commandLine []string, env Env) error {
 	root.SetErr(env.Stdout)
 	root.AddCommand(
 		newAddCmd(env, db), newListCmd(env, db), newPromoteCmd(env, db), newDemoteCmd(db),
-		newConfigCmd(env, db),
+		newCompleteCmd(env, db), newConfigCmd(env, db),
 	)
 
 	return root.Execute()

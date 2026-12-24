@@ -3,7 +3,15 @@ package view
 import (
 	"errors"
 	"testing"
+
+	"github.com/hrkmtsmt/surukoto/internal/model"
 )
+
+func TestCompleted(t *testing.T) {
+	if got, want := Completed([]model.Done{{Title: "A"}}), "Completed: A\n"; got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
 
 func TestError(t *testing.T) {
 	err := errors.New("no such task: 9")

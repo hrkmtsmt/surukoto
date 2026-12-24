@@ -22,6 +22,14 @@ func TestAddRejectsDuplicateInFocusOrBacklog(t *testing.T) {
 	h.wantList("● FOCUS  1\n  1  Task A\n\n○ BACKLOG  1\n  2  Task B\n")
 }
 
+func TestAddAllowsTitleOnlyInDone(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A")
+	h.mustRun("complete", "1")
+	h.mustRun("add", "Task A")
+	h.wantList("○ BACKLOG  1\n  1  Task A\n")
+}
+
 func TestAddRejectsEmptyTitle(t *testing.T) {
 	h := newHarness(t)
 	h.wantErr("title is empty", "add", "  ")
