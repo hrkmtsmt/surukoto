@@ -11,13 +11,13 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newCompleteCmd(env Env, db *gorm.DB) *cobra.Command {
+func newCompleteCmd(env Env) *cobra.Command {
 	return &cobra.Command{
 		Use:   "complete <number>...",
 		Short: "Complete tasks in FOCUS",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(_ *cobra.Command, numbers []string) error {
-			return runComplete(env, db, numbers)
+			return withDB(env, func(db *gorm.DB) error { return runComplete(env, db, numbers) })
 		},
 	}
 }

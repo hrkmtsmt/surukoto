@@ -12,7 +12,7 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newListCmd(env Env, db *gorm.DB) *cobra.Command {
+func newListCmd(env Env) *cobra.Command {
 	var done bool
 	var count int
 
@@ -26,10 +26,10 @@ func newListCmd(env Env, db *gorm.DB) *cobra.Command {
 			}
 
 			if done {
-				return runListDone(env, db, count)
+				return withDB(env, func(db *gorm.DB) error { return runListDone(env, db, count) })
 			}
 
-			return runList(env, db)
+			return withDB(env, func(db *gorm.DB) error { return runList(env, db) })
 		},
 	}
 

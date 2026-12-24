@@ -13,7 +13,7 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newDeleteCmd(env Env, db *gorm.DB) *cobra.Command {
+func newDeleteCmd(env Env) *cobra.Command {
 	var force bool
 
 	cmd := &cobra.Command{
@@ -22,10 +22,10 @@ func newDeleteCmd(env Env, db *gorm.DB) *cobra.Command {
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(_ *cobra.Command, numbers []string) error {
 			if force {
-				return runForceDelete(env, db, numbers)
+				return withDB(env, func(db *gorm.DB) error { return runForceDelete(env, db, numbers) })
 			}
 
-			return runDelete(env, db, numbers)
+			return withDB(env, func(db *gorm.DB) error { return runDelete(env, db, numbers) })
 		},
 	}
 

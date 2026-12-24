@@ -7,13 +7,13 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/model"
 )
 
-func newDemoteCmd(db *gorm.DB) *cobra.Command {
+func newDemoteCmd(env Env) *cobra.Command {
 	return &cobra.Command{
 		Use:   "demote <number>...",
 		Short: "Move tasks from FOCUS back to BACKLOG",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(_ *cobra.Command, numbers []string) error {
-			return runDemote(db, numbers)
+			return withDB(env, func(db *gorm.DB) error { return runDemote(db, numbers) })
 		},
 	}
 }

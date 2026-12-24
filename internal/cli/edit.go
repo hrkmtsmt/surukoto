@@ -10,17 +10,17 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newEditCmd(env Env, db *gorm.DB) *cobra.Command {
+func newEditCmd(env Env) *cobra.Command {
 	return &cobra.Command{
 		Use:   `edit <number> ["new title"]`,
 		Short: "Change a task's title",
 		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if len(args) == 2 {
-				return runEdit(db, args[0], args[1])
+				return withDB(env, func(db *gorm.DB) error { return runEdit(db, args[0], args[1]) })
 			}
 
-			return runEditInEditor(env, db, args[0])
+			return withDB(env, func(db *gorm.DB) error { return runEditInEditor(env, db, args[0]) })
 		},
 	}
 }

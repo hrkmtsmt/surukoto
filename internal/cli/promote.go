@@ -11,13 +11,13 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newPromoteCmd(env Env, db *gorm.DB) *cobra.Command {
+func newPromoteCmd(env Env) *cobra.Command {
 	return &cobra.Command{
 		Use:   "promote <number>...",
 		Short: "Move tasks from BACKLOG to FOCUS",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(_ *cobra.Command, numbers []string) error {
-			return runPromote(env, db, numbers)
+			return withDB(env, func(db *gorm.DB) error { return runPromote(env, db, numbers) })
 		},
 	}
 }

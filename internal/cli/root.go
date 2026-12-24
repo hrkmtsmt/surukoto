@@ -2,17 +2,10 @@ package cli
 
 import (
 	"io"
-	"os"
-	"path/filepath"
 	"time"
 
-	"github.com/glebarez/sqlite"
 	"github.com/oklog/ulid/v2"
 	"github.com/spf13/cobra"
-	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
-
-	"github.com/hrkmtsmt/surukoto/internal/model"
 )
 
 type Env struct {
@@ -29,28 +22,6 @@ type Env struct {
 }
 
 func Run(commandLine []string, env Env) error {
-	if err := os.MkdirAll(filepath.Dir(env.DBPath), 0o755); err != nil {
-		return err
-	}
-
-	db, err := gorm.Open(sqlite.Open(env.DBPath), &gorm.Config{Logger: logger.Discard})
-
-	if err != nil {
-		return err
-	}
-
-	sqlDB, err := db.DB()
-
-	if err != nil {
-		return err
-	}
-
-	defer sqlDB.Close()
-
-	if err := db.AutoMigrate(model.All...); err != nil {
-		return err
-	}
-
 	root := &cobra.Command{
 		Use:           "suru",
 		Short:         "A simple todo CLI",
@@ -65,8 +36,8 @@ func Run(commandLine []string, env Env) error {
 	root.SetOut(env.Stdout)
 	root.SetErr(env.Stdout)
 	root.AddCommand(
-		newAddCmd(env, db), newListCmd(env, db), newPromoteCmd(env, db), newDemoteCmd(db),
-		newCompleteCmd(env, db), newEditCmd(env, db), newDeleteCmd(env, db), newConfigCmd(env, db),
+		newAddCmd(env), newListCmd(env), newPromoteCmd(env), newDemoteCmd(env),
+		newCompleteCmd(env), newEditCmd(env), newDeleteCmd(env), newConfigCmd(env),
 	)
 
 	return root.Execute()

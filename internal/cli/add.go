@@ -11,17 +11,17 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newAddCmd(env Env, db *gorm.DB) *cobra.Command {
+func newAddCmd(env Env) *cobra.Command {
 	return &cobra.Command{
 		Use:   `add ["title"]`,
 		Short: "Add a task to BACKLOG",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			if len(args) == 1 {
-				return runAdd(env, db, args[0])
+				return withDB(env, func(db *gorm.DB) error { return runAdd(env, db, args[0]) })
 			}
 
-			return runAddInEditor(env, db)
+			return withDB(env, func(db *gorm.DB) error { return runAddInEditor(env, db) })
 		},
 	}
 }

@@ -13,7 +13,7 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
-func newConfigCmd(env Env, db *gorm.DB) *cobra.Command {
+func newConfigCmd(env Env) *cobra.Command {
 	var unset bool
 
 	cmd := &cobra.Command{
@@ -23,15 +23,15 @@ func newConfigCmd(env Env, db *gorm.DB) *cobra.Command {
 		RunE: func(_ *cobra.Command, args []string) error {
 			switch {
 			case unset && len(args) == 1:
-				return runConfigUnset(db, args[0])
+				return withDB(env, func(db *gorm.DB) error { return runConfigUnset(db, args[0]) })
 			case unset:
 				return errors.New("usage: suru config --unset <key>")
 			case len(args) == 0:
-				return runConfigList(env, db)
+				return withDB(env, func(db *gorm.DB) error { return runConfigList(env, db) })
 			case len(args) == 1:
-				return runConfigGet(env, db, args[0])
+				return withDB(env, func(db *gorm.DB) error { return runConfigGet(env, db, args[0]) })
 			case len(args) == 2:
-				return runConfigSet(db, args[0], args[1])
+				return withDB(env, func(db *gorm.DB) error { return runConfigSet(db, args[0], args[1]) })
 			}
 
 			return errors.New("usage: suru config [--unset] [<key> [<value>]]")
