@@ -1,0 +1,67 @@
+package cli
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestConfigListsDefaults(t *testing.T) {
+	h := newHarness(t)
+
+	if out := h.mustRun("config"); out != "focus.limit = (none)\n" {
+		t.Fatalf("got %q", out)
+	}
+}
+
+func TestConfigSetGetUnset(t *testing.T) {
+	h := newHarness(t)
+	h.mustRun("config", "focus.limit", "3")
+	var v string
+
+	if err := h.db().QueryRow("SELECT value FROM config WHERE key='focus.limit'").Scan(&v); err != nil || v != "3" {
+		t.Fatalf("stored %q, err %v", v, err)
+	}
+
+	if out := h.mustRun("config", "focus.limit"); out != "3\n" {
+		t.Fatalf("get: %q", out)
+	}
+
+	if out := h.mustRun("config"); out != "focus.limit = 3\n" {
+		t.Fatalf("list: %q", out)
+	}
+
+	h.mustRun("config", "--unset", "focus.limit")
+
+	if out := h.mustRun("config", "focus.limit"); out != "(none)\n" {
+		t.Fatalf("after unset: %q", out)
+	}
+}
+
+func TestConfigRejectsInvalidLimit(t *testing.T) {
+	h := newHarness(t)
+
+	for _, v := range []string{"0", "-1", "abc"} {
+		h.wantErr("invalid value for focus.limit: "+v+" (must be a positive integer)", "config", "focus.limit", v)
+	}
+}
+
+func TestConfigRejectsUnknownKey(t *testing.T) {
+	h := newHarness(t)
+	h.wantErr("unknown config key: foo", "config", "foo", "1")
+	h.wantErr("unknown config key: foo", "config", "foo")
+}
+
+func TestConfigUsageErrors(t *testing.T) {
+	h := newHarness(t)
+	h.wantErr("usage: suru config --unset <key>", "config", "--unset")
+	h.wantErr("usage: suru config --unset <key>", "config", "--unset", "focus.limit", "3")
+	h.wantErr("usage: suru config [--unset] [<key> [<value>]]", "config", "a", "b", "c")
+}
+
+func TestConfigHelpListsKeys(t *testing.T) {
+	h := newHarness(t)
+
+	if out := h.mustRun("config", "--help"); !strings.Contains(out, "focus.limit") {
+		t.Fatalf("help does not list keys:\n%s", out)
+	}
+}

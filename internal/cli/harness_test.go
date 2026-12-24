@@ -45,6 +45,19 @@ func (h *harness) mustRun(commandLine ...string) string {
 	return out
 }
 
+func (h *harness) wantErr(want string, commandLine ...string) {
+	h.t.Helper()
+	_, err := h.run(commandLine...)
+
+	if err == nil {
+		h.t.Fatalf("suru %s: expected error %q, got nil", strings.Join(commandLine, " "), want)
+	}
+
+	if err.Error() != want {
+		h.t.Fatalf("suru %s: got error %q, want %q", strings.Join(commandLine, " "), err.Error(), want)
+	}
+}
+
 func (h *harness) db() *sql.DB {
 	h.t.Helper()
 	db, err := sql.Open("sqlite", h.dbPath)

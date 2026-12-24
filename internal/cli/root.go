@@ -54,5 +54,9 @@ func Run(commandLine []string, env Env) error {
 	root.SetIn(env.Stdin)
 	root.SetOut(env.Stdout)
 	root.SetErr(env.Stdout)
+	root.AddCommand(
+		newConfigCmd(env, db),
+	)
+
 	return root.Execute()
 }

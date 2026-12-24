@@ -2,6 +2,7 @@ package cli
 
 import (
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -20,5 +21,14 @@ func TestMissingDBIsCreatedWithTables(t *testing.T) {
 		if err != nil {
 			t.Fatalf("table %s not created: %v", table, err)
 		}
+	}
+}
+
+func TestNoArgsShowsHelp(t *testing.T) {
+	h := newHarness(t)
+	out := h.mustRun()
+
+	if !strings.Contains(out, "Usage:") {
+		t.Fatalf("expected help, got:\n%s", out)
 	}
 }
