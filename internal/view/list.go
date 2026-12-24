@@ -25,14 +25,14 @@ func OpenTasks(focus, backlog []string, limit int, p Palette) string {
 	var sections []string
 
 	if len(focus) > 0 {
-		name := p.bold(p.cyan("● " + FocusSection))
+		name := p.bold(p.cyan(p.corner("●") + " " + FocusSection))
 		count := p.bold(p.cyan(focusCount(len(focus), limit)))
 		heading := name + "  " + gauge(len(focus), limit, p) + count
 		sections = append(sections, heading+"\n"+items(focus, 1, width, p.rail(p.cyan), p))
 	}
 
 	if len(backlog) > 0 {
-		heading := p.faint(fmt.Sprintf("○ %s  %d", BacklogSection, len(backlog)))
+		heading := p.faint(fmt.Sprintf("%s %s  %d", p.corner("○"), BacklogSection, len(backlog)))
 		sections = append(sections, heading+"\n"+items(backlog, len(focus)+1, width, p.rail(p.faint), p))
 	}
 
@@ -52,7 +52,7 @@ func DoneTasks(done []model.Done, loc *time.Location, p Palette) string {
 		}
 
 		if date != previous {
-			b.WriteString(p.bold(p.green("✓ DONE  "+date)) + "\n")
+			b.WriteString(p.bold(p.green(p.corner("✓")+" DONE  "+date)) + "\n")
 		}
 
 		fmt.Fprintf(&b, "%s%s  %s\n", p.rail(p.green), p.faint(at.Format(doneLayout(p))), d.Title)

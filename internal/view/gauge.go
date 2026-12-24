@@ -16,5 +16,5 @@ func gauge(count, limit int, p Palette) string {
 		filled = max(filled, 1)
 	}
 
-	return p.cyan(strings.Repeat("■", filled)) + p.faint(strings.Repeat("□", cells-filled)) + " "
+	return p.cyan(strings.Repeat("━", filled)) + p.faint(strings.Repeat("─", cells-filled)) + " "
 }

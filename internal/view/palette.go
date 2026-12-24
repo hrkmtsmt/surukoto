@@ -40,6 +40,15 @@ func PaletteFor(out Output) Palette {
 	return Colored
 }
 
+// Box-drawing characters fill their cell, so on a terminal the heading joins its rail.
+func (p Palette) corner(piped string) string {
+	if !p.decorated {
+		return piped
+	}
+
+	return "┌"
+}
+
 func (p Palette) rail(color func(string) string) string {
 	if !p.decorated {
 		return "  "

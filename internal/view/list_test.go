@@ -47,13 +47,13 @@ func TestOpenTasksAlignsNumbers(t *testing.T) {
 }
 
 func TestOpenTasksOnTerminal(t *testing.T) {
-	want := "● FOCUS  ■□□ 1/3\n│  1  A\n\n○ BACKLOG  2\n│  2  B\n│  3  C\n"
+	want := "┌ FOCUS  ━── 1/3\n│  1  A\n\n┌ BACKLOG  2\n│  2  B\n│  3  C\n"
 
 	if got := plain(OpenTasks(focus, backlog, 3, Colored)); got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
 
-	if got := plain(OpenTasks(focus, nil, 0, Colored)); got != "● FOCUS  1\n│  1  A\n" {
+	if got := plain(OpenTasks(focus, nil, 0, Colored)); got != "┌ FOCUS  1\n│  1  A\n" {
 		t.Fatalf("no limit: %q", got)
 	}
 }
@@ -62,9 +62,9 @@ func TestOpenTasksColors(t *testing.T) {
 	got := OpenTasks(focus, backlog, 0, Colored)
 
 	for _, want := range []string{
-		"\x1b[1m\x1b[36m● FOCUS\x1b[0m\x1b[0m",
+		"\x1b[1m\x1b[36m┌ FOCUS\x1b[0m\x1b[0m",
 		"\x1b[36m│\x1b[0m  \x1b[2m1\x1b[0m  A\n",
-		"\x1b[2m○ BACKLOG  2\x1b[0m",
+		"\x1b[2m┌ BACKLOG  2\x1b[0m",
 		"\x1b[2m│\x1b[0m  \x1b[2m2\x1b[0m  B\n",
 	} {
 		if !strings.Contains(got, want) {
@@ -80,12 +80,12 @@ func TestGauge(t *testing.T) {
 		want         string
 	}{
 		{"no limit", 2, 0, ""},
-		{"part", 2, 3, "■■□ "},
-		{"full", 3, 3, "■■■ "},
-		{"over a lowered limit", 5, 3, "■■■ "},
-		{"scaled", 10, 20, "■■■■■□□□□□ "},
-		{"scaled, one task", 1, 100, "■□□□□□□□□□ "},
-		{"scaled, one slot left", 99, 100, "■■■■■■■■■□ "},
+		{"part", 2, 3, "━━─ "},
+		{"full", 3, 3, "━━━ "},
+		{"over a lowered limit", 5, 3, "━━━ "},
+		{"scaled", 10, 20, "━━━━━───── "},
+		{"scaled, one task", 1, 100, "━───────── "},
+		{"scaled, one slot left", 99, 100, "━━━━━━━━━─ "},
 	}
 
 	for _, tt := range tests {
@@ -117,7 +117,7 @@ func TestDoneTasks(t *testing.T) {
 
 func TestDoneTasksStyled(t *testing.T) {
 	done := []model.Done{{Title: "A", CompletedAt: time.Date(2026, 12, 15, 9, 4, 0, 0, time.UTC)}}
-	want := "\x1b[1m\x1b[32m✓ DONE  2026-12-15 (Tue)\x1b[0m\x1b[0m\n\x1b[32m│\x1b[0m  \x1b[2m09:04\x1b[0m  A\n"
+	want := "\x1b[1m\x1b[32m┌ DONE  2026-12-15 (Tue)\x1b[0m\x1b[0m\n\x1b[32m│\x1b[0m  \x1b[2m09:04\x1b[0m  A\n"
 
 	if got := DoneTasks(done, time.UTC, Colored); got != want {
 		t.Fatalf("got %q\nwant %q", got, want)
