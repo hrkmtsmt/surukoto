@@ -43,6 +43,36 @@ func TestTitlesInListOrder(t *testing.T) {
 	}
 }
 
+func TestPick(t *testing.T) {
+	tests := []struct {
+		name    string
+		numbers []string
+		wantIDs []string
+		wantErr string
+	}{
+		{"one", []string{"2"}, []string{"b1"}, ""},
+		{"both sections in list order", []string{"3", "1"}, []string{"f1", "b2"}, ""},
+		{"repeats count once", []string{"2", "2"}, []string{"b1"}, ""},
+		{"not a number", []string{"x"}, nil, "invalid number: x"},
+		{"zero", []string{"0"}, nil, "no such task: 0"},
+		{"past the end", []string{"2", "9"}, nil, "no such task: 9"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := sample.pick(tt.numbers)
+
+			if errText(err) != tt.wantErr {
+				t.Fatalf("error %q, want %q", errText(err), tt.wantErr)
+			}
+
+			if !slices.Equal(got.ids(), tt.wantIDs) {
+				t.Fatalf("ids %v, want %v", got.ids(), tt.wantIDs)
+			}
+		})
+	}
+}
+
 func TestPickFocusOnly(t *testing.T) {
 	got, err := sample.pickFocus([]string{"1"})
 

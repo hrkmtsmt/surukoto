@@ -8,7 +8,8 @@ import (
 )
 
 const (
-	AddAborted = "Aborted: no tasks entered.\n"
+	AddAborted  = "Aborted: no tasks entered.\n"
+	EditAborted = "Aborted: no title entered.\n"
 )
 
 func Completed(done []model.Done) string {

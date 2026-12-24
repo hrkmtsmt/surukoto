@@ -7,7 +7,8 @@ import (
 )
 
 const (
-	addTemplate = "\n# Enter task titles, one per line.\n# Lines starting with '#' are ignored. An empty file aborts.\n"
+	addTemplate  = "\n# Enter task titles, one per line.\n# Lines starting with '#' are ignored. An empty file aborts.\n"
+	editTemplate = "\n\n# Enter the new title on the first line.\n# Lines starting with '#' are ignored. An empty file aborts.\n"
 )
 
 func OpenEditor(initial string) (string, error) {

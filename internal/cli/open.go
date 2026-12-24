@@ -43,6 +43,41 @@ func (o Open) titles() []string {
 	return titles
 }
 
+func (o Open) ids() []string {
+	var ids []string
+
+	for _, f := range o.Focus {
+		ids = append(ids, f.ID)
+	}
+
+	for _, b := range o.Backlog {
+		ids = append(ids, b.ID)
+	}
+
+	return ids
+}
+
+func (o Open) pick(numbers []string) (Open, error) {
+	parsed, err := o.parse(numbers)
+
+	if err != nil {
+		return Open{}, err
+	}
+
+	var picked Open
+
+	for _, n := range parsed {
+		if n <= len(o.Focus) {
+			picked.Focus = append(picked.Focus, o.Focus[n-1])
+			continue
+		}
+
+		picked.Backlog = append(picked.Backlog, o.Backlog[n-1-len(o.Focus)])
+	}
+
+	return picked, nil
+}
+
 func (o Open) pickFocus(numbers []string) ([]model.Focus, error) {
 	parsed, err := o.parse(numbers)
 
