@@ -16,6 +16,7 @@ import (
 )
 
 type Env struct {
+	Version     string
 	DBPath      string
 	Stdin       io.Reader
 	Stdout      io.Writer
@@ -53,6 +54,7 @@ func Run(commandLine []string, env Env) error {
 	root := &cobra.Command{
 		Use:           "suru",
 		Short:         "A simple todo CLI",
+		Version:       env.Version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}

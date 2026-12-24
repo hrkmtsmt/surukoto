@@ -14,6 +14,8 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
+var version = "dev"
+
 func main() {
 	noColor := os.Getenv("NO_COLOR") != ""
 	errorPalette := view.PaletteFor(view.Output{IsTerminal: term.IsTerminal(int(os.Stderr.Fd())), NoColor: noColor})
@@ -30,6 +32,7 @@ func main() {
 	}
 
 	env := cli.Env{
+		Version:     version,
 		DBPath:      filepath.Join(dataHome, "surukoto", "surukoto.db"),
 		Stdin:       os.Stdin,
 		Stdout:      os.Stdout,

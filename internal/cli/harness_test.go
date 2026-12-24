@@ -38,6 +38,7 @@ func (h *harness) run(commandLine ...string) (string, error) {
 	h.t.Helper()
 	var out bytes.Buffer
 	e := Env{
+		Version:     "1.2.3",
 		DBPath:      h.dbPath,
 		Stdin:       strings.NewReader(h.stdin),
 		Stdout:      &out,
