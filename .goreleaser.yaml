@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: suru
+
+before:
+  hooks:
+    - go test ./...
+
+builds:
+  - id: suru
+    binary: suru
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+# A real release without the certificate fails instead of shipping unsigned binaries.
+notarize:
+  macos:
+    - enabled: "{{ not .IsSnapshot }}"
+      ids: [suru]
+      sign:
+        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
+        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
+        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
+        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        wait: true
+        timeout: 20m
+
+archives:
+  - formats: [tar.gz]
+
+nfpms:
+  - package_name: suru
+    homepage: https://github.com/hrkmtsmt/surukoto
+    maintainer: hrkmtsmt <hrkmtsmt@users.noreply.github.com>
+    description: A simple todo CLI
+    license: MIT
+    formats: [deb, rpm]
+
+homebrew_casks:
+  - name: suru
+    binaries: [suru]
+    homepage: https://github.com/hrkmtsmt/surukoto
+    description: Simple todo CLI
+    skip_upload: auto
+    repository:
+      owner: hrkmtsmt
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+
+release:
+  prerelease: auto
