@@ -43,6 +43,22 @@ func TestTitlesInListOrder(t *testing.T) {
 	}
 }
 
+func TestPickFocusOnly(t *testing.T) {
+	got, err := sample.pickFocus([]string{"1"})
+
+	if err != nil || len(got) != 1 || got[0].ID != "f1" {
+		t.Fatalf("got %v, %v", got, err)
+	}
+
+	if _, err := sample.pickFocus([]string{"1", "2"}); errText(err) != "not in FOCUS: 2" {
+		t.Fatalf("got %q", errText(err))
+	}
+
+	if _, err := sample.pickFocus([]string{"9"}); errText(err) != "no such task: 9" {
+		t.Fatalf("got %q", errText(err))
+	}
+}
+
 func TestPickBacklogOnly(t *testing.T) {
 	got, err := sample.pickBacklog([]string{"3", "2"})
 

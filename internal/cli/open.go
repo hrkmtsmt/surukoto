@@ -43,6 +43,26 @@ func (o Open) titles() []string {
 	return titles
 }
 
+func (o Open) pickFocus(numbers []string) ([]model.Focus, error) {
+	parsed, err := o.parse(numbers)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var picked []model.Focus
+
+	for _, n := range parsed {
+		if n > len(o.Focus) {
+			return nil, fmt.Errorf("not in %s: %d", view.FocusSection, n)
+		}
+
+		picked = append(picked, o.Focus[n-1])
+	}
+
+	return picked, nil
+}
+
 func (o Open) pickBacklog(numbers []string) ([]model.Backlog, error) {
 	parsed, err := o.parse(numbers)
 
