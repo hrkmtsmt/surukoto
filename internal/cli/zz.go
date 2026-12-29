@@ -1,14 +1,12 @@
 package cli
 
 import (
-	"fmt"
 	"os"
 	"time"
 )
 
-var clock = time.Now
-
-func probe() {
-	fmt.Println(clock(), os.Getenv("X"))
-	fmt.Fprint(os.Stdout, "x")
+func Probe() (func() time.Time, string) {
+	clock := time.Now
+	home := os.Getenv("HOME")
+	return clock, home
 }
