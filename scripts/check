@@ -1,0 +1,17 @@
+#!/bin/sh
+# Every check a change must pass. CI and the Claude Code stop hook run this too.
+set -eu
+
+cd "$(dirname "$0")/.."
+unformatted=$(gofmt -l .)
+
+if [ -n "$unformatted" ]; then
+	echo "Not formatted. Run gofmt -w on:" >&2
+	echo "$unformatted" >&2
+	exit 1
+fi
+
+go vet ./...
+
+# Not cached: install_test.go runs install.sh, and Go reuses an old pass after it changes.
+go test -count=1 ./...

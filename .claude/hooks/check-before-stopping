@@ -1,0 +1,39 @@
+#!/bin/sh
+# Runs scripts/check when Claude Code finishes, unless these exact files passed before.
+set -eu
+
+fingerprint() {
+	{
+		git rev-parse HEAD
+		git diff HEAD
+		git ls-files --others --exclude-standard
+		git ls-files --others --exclude-standard | git hash-object --stdin-paths
+	} | git hash-object --stdin
+}
+
+input=$(cat)
+cd "$(printf "%s" "$input" | jq -r '.cwd')"
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$root"
+[ -x scripts/check ] || exit 0
+
+passed=$(git rev-parse --git-path suru-check-passed)
+current=$(fingerprint)
+
+if [ -f "$passed" ] && [ "$(cat "$passed")" = "$current" ]; then
+	exit 0
+fi
+
+if output=$(scripts/check 2>&1); then
+	echo "$current" >"$passed"
+	exit 0
+fi
+
+# Blocking again could go on forever, so the second failure goes to the user.
+if [ "$(printf "%s" "$input" | jq -r '.stop_hook_active')" = true ]; then
+	jq -n '{systemMessage: "scripts/check still fails. Run it to see why."}'
+	exit 0
+fi
+
+# Not exit code 2: Claude Code ignores it when the output has "No such file", as a failed test may.
+printf "%s\n" "$output" | tail -n 100 | jq -Rs '{decision: "block", reason: ("scripts/check failed:\n" + .)}'
