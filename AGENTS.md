@@ -25,6 +25,12 @@ A task's state is a noun and an operation on it is a verb, so the two vocabulari
 
 Name a table after its state alone, without a `_tasks` suffix. A new state or operation follows the same split.
 
+## Database format
+
+Every command opens the user's existing database, so a change to `internal/model` or `internal/cli/db.go` must keep the tasks and settings in every format so far. `internal/cli/testdata/databases/` holds one file per format, numbered in order, and the tests open each of them.
+
+A pull request that changes the format adds the new format as the next file, with the same tasks and settings. Never edit or remove an existing file: it is the format someone's database still has.
+
 ## Pure core
 
 A command's logic lives in its own file in `internal/cli`, next to the command, so reading a command needs no jump to another package. Only a function that takes a `*gorm.DB` or an `Env` may touch the DB or print. Every other function is pure, takes data and returns data, and gets a test that needs no DB.
