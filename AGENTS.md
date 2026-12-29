@@ -30,6 +30,10 @@ Start the description of such a pull request with `**Needs a careful read:**`, t
 
 Keep a pull request under about 800 changed lines, not counting `go.sum` and `flake.lock`. Split a larger one.
 
+## Releases
+
+Pushing a `v*` tag publishes a release, and a published version cannot be taken back. Only a person creates the tag, and only on a commit in main. The GoReleaser version is the same in `ci.yml` and `release.yml`, so the snapshot job tries the one that releases.
+
 ## Naming
 
 A task's state is a noun and an operation on it is a verb, so the two vocabularies never compete:

@@ -10,7 +10,12 @@
       "mcp__suru__complete",
       "mcp__suru__demote",
       "mcp__suru__edit",
-      "mcp__suru__promote"
+      "mcp__suru__promote",
+      "Bash(git tag *)",
+      "Bash(git push * v*)",
+      "Bash(git push *--tags*)",
+      "Bash(git push *refs/tags/*)",
+      "Bash(gh release *)"
     ]
   },
   "hooks": {
