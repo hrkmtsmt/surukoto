@@ -27,11 +27,23 @@ A task's state is a noun and an operation on it is a verb, so the two vocabulari
 
 Name a table after its state alone, without a `_tasks` suffix. A new state or operation follows the same split.
 
+## Database format
+
+Every command opens the user's existing database, so a change to `internal/model` or `internal/cli/db.go` must keep the tasks and settings in every format so far. `internal/cli/testdata/databases/` holds one file per format, numbered in order, and the tests open each of them.
+
+A pull request that changes the format adds the new format as the next file, with the same tasks and settings. Never edit or remove an existing file: it is the format someone's database still has.
+
 ## Pure core
 
 A command's logic lives in its own file in `internal/cli`, next to the command, so reading a command needs no jump to another package. Only a function that takes a `*gorm.DB` or an `Env` may touch the DB or print. Every other function is pure, takes data and returns data, and gets a test that needs no DB.
 
 `internal/view` builds the text a command shows and the command writes it. The one exception is `view.Celebrate`, which animates straight onto the writer it is given.
+
+## Trying it by hand
+
+Always run suru through `scripts/dev`, as in `scripts/dev add "Task A"`. It builds from source and keeps its tasks in `.dev/` (gitignored), so they stay from one run to the next. Delete `.dev/` to start over.
+
+`go run .`, an installed `suru`, and the `suru` MCP tools all open the user's own tasks, and `complete` cannot be undone. `.claude/settings.json` makes Claude Code ask before it uses them.
 
 ## Tests first
 
