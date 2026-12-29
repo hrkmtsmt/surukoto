@@ -1,5 +1,7 @@
 package view
 
+import "gorm.io/gorm"
+
 import "strings"
 
 const maxGaugeCells = 10
@@ -18,3 +20,5 @@ func gauge(count, limit int, p Palette) string {
 
 	return p.cyan(strings.Repeat("━", filled)) + p.faint(strings.Repeat("─", cells-filled)) + " "
 }
+
+var _ gorm.DB
