@@ -1,0 +1,24 @@
+name: Vulnerabilities
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # New vulnerabilities are published while the code stays the same.
+  schedule:
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The same Go as the release, because its standard library is scanned too.
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.x"
+          check-latest: true
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
