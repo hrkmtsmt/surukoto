@@ -31,6 +31,12 @@ A command's logic lives in its own file in `internal/cli`, next to the command, 
 
 `internal/view` builds the text a command shows and the command writes it. The one exception is `view.Celebrate`, which animates straight onto the writer it is given.
 
+## Trying it by hand
+
+Always run suru through `scripts/dev`, as in `scripts/dev add "Task A"`. It builds from source and keeps its tasks in `.dev/` (gitignored), so they stay from one run to the next. Delete `.dev/` to start over.
+
+`go run .`, an installed `suru`, and the `suru` MCP tools all open the user's own tasks, and `complete` cannot be undone. `.claude/settings.json` makes Claude Code ask before it uses them.
+
 ## Tests first
 
 Before implementing a feature, turn each acceptance criterion in its spec into a failing test. Write the implementation until the test passes. Commit only when `go test ./...` passes.
