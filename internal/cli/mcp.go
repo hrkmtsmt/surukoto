@@ -29,6 +29,11 @@ type idsInput struct {
 	IDs []string `json:"ids" jsonschema:"IDs of the tasks, from list"`
 }
 
+type promoteInput struct {
+	IDs []string `json:"ids" jsonschema:"IDs of the tasks, from list"`
+	Top bool     `json:"top,omitempty" jsonschema:"put them first in FOCUS instead of last"`
+}
+
 type editInput struct {
 	ID    string `json:"id" jsonschema:"ID of the task, from list"`
 	Title string `json:"title" jsonschema:"new title, one line"`
@@ -69,8 +74,8 @@ func newMCPServer(env Env) *mcp.Server {
 		return tasksResult{backlogResults(added)}, err
 	})
 
-	addTool(server, env, "promote", "Move tasks from BACKLOG to FOCUS", additive, func(db *gorm.DB, in idsInput) (tasksResult, error) {
-		focus, err := promoteTasks(env, db, func(open Open) ([]model.Backlog, error) { return open.findBacklog(in.IDs) })
+	addTool(server, env, "promote", "Move tasks from BACKLOG to FOCUS", additive, func(db *gorm.DB, in promoteInput) (tasksResult, error) {
+		focus, err := promoteTasks(env, db, in.Top, func(open Open) ([]model.Backlog, error) { return open.findBacklog(in.IDs) })
 		return tasksResult{focusResults(focus)}, err
 	})
 

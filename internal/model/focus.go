@@ -7,6 +7,7 @@ type Focus struct {
 	Title      string    `gorm:"not null"`
 	CreatedAt  time.Time `gorm:"not null"`
 	PromotedAt time.Time `gorm:"not null"`
+	Position   int       `gorm:"not null;default:0"`
 }
 
 func (Focus) TableName() string { return "focus" }
