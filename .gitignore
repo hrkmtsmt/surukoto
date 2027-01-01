@@ -3,3 +3,8 @@
 dist
 result
 .dev
+web/node_modules
+web/dist
+web/.astro
+web/.wrangler
+.claude/launch.json
