@@ -20,7 +20,7 @@ brew install --cask hrkmtsmt/tap/surukoto
 
 ```
 $ suru promote 4
-Error: focus limit reached (3/3)
+Your hands are full! FOCUS is 3/3. Complete or demote one first.
 
 $ suru complete 1
 Congratulations!  ✓ Write the report
@@ -41,6 +41,7 @@ You can have only three tasks in FOCUS. So before you pick one, you have to thin
 
 - **Full means full.** At the limit, you can’t pick another until one place opens.
 - **Choose not to.** Leave what can wait in BACKLOG, and delete what you don’t need to do.
+- **Put what matters first.** `--top` makes a task number 1. What the order means is up to you.
 - **Change the limit.** It starts at three. Make it one, or 0 for no limit.
 - **Fireworks, every time.** Even the small tasks count.
 - **The same limit for your AI.** Claude Code and other MCP clients can read, add and move tasks.
@@ -61,6 +62,7 @@ BACKLOG → promote → FOCUS → complete → DONE
 | `suru list` | Show FOCUS and BACKLOG |
 | `suru list --done` | Show done tasks, newest first |
 | `suru promote 3 4` | Move tasks to FOCUS |
+| `suru promote --top 3` | Move a task to the top of FOCUS, so it becomes task 1 |
 | `suru demote 1` | Move a task back to BACKLOG |
 | `suru complete 1` | Finish a task in FOCUS. This cannot be undone |
 | `suru edit 2 "New title"` | Change a title |
