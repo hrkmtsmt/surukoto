@@ -19,7 +19,7 @@ func TestAddRejectsDuplicateInFocusOrBacklog(t *testing.T) {
 	h.seed(1, "Task A", "Task B")
 	h.wantErr("task already exists: Task A", "add", "Task A")
 	h.wantErr("task already exists: Task B", "add", "Task B")
-	h.wantList("● FOCUS  1\n  1  Task A\n\n○ BACKLOG  1\n  2  Task B\n")
+	h.wantList("● FOCUS  1/3\n  1  Task A\n\n○ BACKLOG  1\n  2  Task B\n")
 }
 
 func TestAddAllowsTitleOnlyInDone(t *testing.T) {

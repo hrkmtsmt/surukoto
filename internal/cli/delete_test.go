@@ -17,7 +17,7 @@ func TestDeleteAsksAndDeletesOnYes(t *testing.T) {
 		}
 	}
 
-	h.wantList("● FOCUS  1\n  1  Task A\n")
+	h.wantList("● FOCUS  1/3\n  1  Task A\n")
 	h.wantTitles("backlog")
 }
 

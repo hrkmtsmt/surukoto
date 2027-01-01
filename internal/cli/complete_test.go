@@ -65,7 +65,7 @@ func TestCompleteTogetherKeepsFocusOrderInDone(t *testing.T) {
 	h.seed(0, "Task A", "Task B")
 	h.mustRun("promote", "2")
 	h.mustRun("promote", "2")
-	h.wantList("● FOCUS  2\n  1  Task B\n  2  Task A\n")
+	h.wantList("● FOCUS  2/3\n  1  Task B\n  2  Task A\n")
 	h.mustRun("complete", "1", "2")
 	lines := taskLines(h.mustRun("list", "--done"))
 
