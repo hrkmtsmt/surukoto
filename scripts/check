@@ -19,5 +19,11 @@ else
 	echo "golangci-lint is not installed, so only CI runs it."
 fi
 
+if [ -d web/node_modules ]; then
+	npm --prefix web run verify
+else
+	echo "web/node_modules is missing, so only CI checks the website."
+fi
+
 # Not cached: install_test.go runs install.sh, and Go reuses an old pass after it changes.
 go test -count=1 ./...
