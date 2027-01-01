@@ -32,6 +32,11 @@ jobs:
         with:
           version: "~> v2"
           args: release --snapshot --clean
+      - run: sh install.sh
+        env:
+          SURU_BASE_URL: file://${{ github.workspace }}/dist
+          SURU_INSTALL_DIR: ${{ runner.temp }}/bin
+      - run: ${{ runner.temp }}/bin/suru --version
 
   nix:
     strategy:

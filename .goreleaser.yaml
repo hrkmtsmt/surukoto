@@ -34,8 +34,13 @@ notarize:
         wait: true
         timeout: 20m
 
+# install.sh downloads these from releases/latest/download, so the names carry no version.
 archives:
   - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
 
 nfpms:
   - package_name: suru
