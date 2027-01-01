@@ -65,7 +65,7 @@ A command's logic lives in its own file in `internal/cli`, next to the command, 
 
 Always run suru through `scripts/dev`, as in `scripts/dev add "Task A"`. It builds from source and keeps its tasks in `.dev/` (gitignored), so they stay from one run to the next. Delete `.dev/` to start over.
 
-`go run .`, an installed `suru`, and the `suru` MCP tools all open the user's own tasks, and `complete` cannot be undone. `.claude/settings.json` makes Claude Code ask before it uses them.
+`go run .`, an installed `suru`, and the `surukoto` MCP tools (`suru` where the server was registered under that name) all open the user's own tasks, and `complete` cannot be undone. `.claude/settings.json` makes Claude Code ask before it uses them.
 
 ## Tests first
 
