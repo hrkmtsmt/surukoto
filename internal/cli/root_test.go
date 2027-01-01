@@ -40,7 +40,7 @@ func TestNoArgsShowsHelp(t *testing.T) {
 func TestVersion(t *testing.T) {
 	h := newHarness(t)
 
-	if out := h.mustRun("--version"); out != "suru version 1.2.3\n" {
+	if out := h.mustRun("--version"); out != "version 1.2.3\n" {
 		t.Fatalf("got %q", out)
 	}
 }
