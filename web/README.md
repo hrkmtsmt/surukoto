@@ -22,11 +22,10 @@ npm run verify  # type check, tests and build, as in CI
 
 `.github/workflows/web.yml` verifies every pull request that changes `web/`, and deploys `dist/` to Cloudflare Workers static assets when one is merged into main.
 
-The deploy may change one Worker and nothing else in the account, so a person sets up the rest once in the Cloudflare dashboard:
+A deploy also sets the domain `surukoto.hrkmtsmt.dev`, with its DNS record and certificate (`wrangler.jsonc`). A person sets up the rest once in the Cloudflare dashboard:
 
-1. Create a Worker named `surukoto-web`. A token for a single Worker cannot create it.
-2. Add the custom domain `surukoto.hrkmtsmt.dev` to it. Changing a domain takes a token that reaches the whole account, so it is not in `wrangler.jsonc`.
-3. Create an account API token with **Individual Workers: Editor** on `surukoto-web` only.
+1. Create a Worker named `surukoto-web`. The token below cannot create it.
+2. Create an account API token with **Workers Editor** on the account and **Workers Routes Write** on the zone `hrkmtsmt.dev`. A custom domain cannot be set with a token for a single Worker, so this one can also change the other Workers in the account and the routes of `hrkmtsmt.dev`.
 
 Then set two secrets in GitHub, in the repository or in the `website` environment: `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID`. See [Workers authorization](https://developers.cloudflare.com/workers/authorization/workers/) for what each role may do.
 
