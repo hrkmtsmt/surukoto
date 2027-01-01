@@ -63,3 +63,5 @@ homebrew_casks:
 
 release:
   prerelease: auto
+  # Where GitHub makes the tag, which release.yml does not push.
+  target_commitish: "{{ .FullCommit }}"

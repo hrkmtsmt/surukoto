@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Prints the version (without "v") that the commits since the last release call for, or nothing. AGENTS.md has the rules.
+set -euo pipefail
+
+# Only commits that change these count: what the released binary and packages are made from.
+shipped=(':/main.go' ':/internal' ':/go.mod' ':/go.sum' ':/.goreleaser.yaml')
+
+bump() {
+	local subject=${1%%$'\n'*}
+	local scope='(\([^)]*\))?'
+	local major="^([a-z]+$scope!|release$scope): "
+	local minor="^feat$scope: "
+	local patch="^(fix|security)$scope: "
+
+	if [[ "$subject" =~ $major ]] || grep -Eq '^BREAKING[ -]CHANGE: ' <<<"$1"; then
+		echo 3
+	elif [[ "$subject" =~ $minor ]]; then
+		echo 2
+	elif [[ "$subject" =~ $patch ]]; then
+		echo 1
+	else
+		echo 0
+	fi
+}
+
+bumps_since() {
+	git log -z --format=%B "${1:+$1..}HEAD" -- "${shipped[@]}" |
+		while IFS= read -r -d '' message; do bump "$message"; done
+}
+
+last_tag=$(git tag --merged HEAD --sort=v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | tail -n 1 || true)
+version=${last_tag#v}
+IFS=. read -r major minor patch <<<"${version:-0.0.0}"
+
+case $(bumps_since "$last_tag" | sort -n | tail -n 1) in
+3) echo "$((major + 1)).0.0" ;;
+2) echo "$major.$((minor + 1)).0" ;;
+1) echo "$major.$minor.$((patch + 1))" ;;
+esac

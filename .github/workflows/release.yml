@@ -2,35 +2,60 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
+
+# One at a time, so the next run sees the tag of the one before it.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  on-main:
+  version:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - run: |
+      - if: github.ref_type == 'tag'
+        run: |
           if ! git merge-base --is-ancestor HEAD origin/main; then
             echo "::error::$GITHUB_REF_NAME is not on main, so it is not released"
             exit 1
           fi
+      - id: next
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag=$GITHUB_REF_NAME
+          else
+            version=$(scripts/next-version)
+            tag=${version:+v$version}
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Release: ${tag:-none}" >> "$GITHUB_STEP_SUMMARY"
 
   release:
-    needs: on-main
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     # Holds the signing and Homebrew secrets, and can wait for an approval.
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      # Not pushed: GitHub makes the tag when the release is published, so a failed build leaves none behind.
+      - if: github.ref_type == 'branch'
+        run: git tag "$TAG"
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.26.x"
@@ -41,6 +66,7 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GORELEASER_CURRENT_TAG: ${{ needs.version.outputs.tag }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
