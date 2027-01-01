@@ -2,6 +2,7 @@ package view
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/hrkmtsmt/surukoto/internal/model"
@@ -72,5 +73,30 @@ func TestError(t *testing.T) {
 
 	if got := Error(err, Styled); got != "Error: no such task: 9\n" {
 		t.Fatalf("NO_COLOR should drop red: %q", got)
+	}
+}
+
+func TestErrorWhenHandsAreFull(t *testing.T) {
+	tooMany := HandsFullError{InFocus: 1, Limit: 3}
+
+	tests := []struct {
+		name string
+		err  error
+		p    Palette
+		want string
+	}{
+		{"full", full, Plain, "Your hands are full! FOCUS is 3/3. Complete or demote one first.\n"},
+		{"wrapped", fmt.Errorf("promote: %w", full), Plain, "Your hands are full! FOCUS is 3/3. Complete or demote one first.\n"},
+		{"over a lowered limit", HandsFullError{InFocus: 4, Limit: 3}, Plain, "Your hands are full! FOCUS is 4/3. Complete or demote one first.\n"},
+		{"too many at once", tooMany, Plain, "That is too much at once! FOCUS is 1/3, with room for 2 more.\n"},
+		{"colored", full, Colored, "\x1b[1m\x1b[31mYour hands are full!\x1b[0m\x1b[0m FOCUS is 3/3. Complete or demote one first.\n"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Error(tt.err, tt.p); got != tt.want {
+				t.Fatalf("got %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

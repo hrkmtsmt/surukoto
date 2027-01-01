@@ -103,7 +103,7 @@ func TestPromoteTopIntoAnEmptyFocus(t *testing.T) {
 func TestPromoteTopAtLimitMovesNothing(t *testing.T) {
 	h := newHarness(t)
 	h.seed(3, "Task A", "Task B", "Task C", "Task D")
-	h.wantErr("focus limit reached (3/3)", "promote", "--top", "4")
+	h.wantErr("Your hands are full! FOCUS is 3/3.", "promote", "--top", "4")
 	h.wantList("● FOCUS  3/3\n  1  Task A\n  2  Task B\n  3  Task C\n\n○ BACKLOG  1\n  4  Task D\n")
 }
 
@@ -143,14 +143,39 @@ func TestPromoteUpToLimit(t *testing.T) {
 func TestPromoteAtLimitFails(t *testing.T) {
 	h := newHarness(t)
 	h.seed(3, "Task A", "Task B", "Task C", "Task D")
-	h.wantErr("focus limit reached (3/3)", "promote", "4")
+	h.wantErr("Your hands are full! FOCUS is 3/3.", "promote", "4")
+}
+
+func TestPromoteBurnsOnATerminalWhenHandsAreFull(t *testing.T) {
+	tests := []struct {
+		name    string
+		tty     bool
+		numbers []string
+		want    int
+	}{
+		{"full", true, []string{"promote", "4"}, 1},
+		{"piped", false, []string{"promote", "4"}, 0},
+		{"another mistake", true, []string{"promote", "9"}, 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.seed(3, "Task A", "Task B", "Task C", "Task D")
+			h.stdoutIsTTY = tt.tty
+
+			if _, err := h.run(tt.numbers...); err == nil || h.burned != tt.want {
+				t.Fatalf("err %v, burned %d times, want %d", err, h.burned, tt.want)
+			}
+		})
+	}
 }
 
 func TestPromoteBeyondLimitMovesNothing(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("config", "focus.limit", "3")
 	h.seed(2, "Task A", "Task B", "Task C", "Task D")
-	h.wantErr("focus limit exceeded: 2 in FOCUS + 2 to promote > 3", "promote", "3", "4")
+	h.wantErr("That is too much at once! FOCUS is 2/3, with room for 1 more.", "promote", "3", "4")
 	h.wantList("● FOCUS  2/3\n  1  Task A\n  2  Task B\n\n○ BACKLOG  2\n  3  Task C\n  4  Task D\n")
 }
 
@@ -181,7 +206,7 @@ func TestPromoteBuildsFocusRows(t *testing.T) {
 func TestPromoteChecksTheLimit(t *testing.T) {
 	_, err := promote(sample, sample.Backlog, false, 2, at)
 
-	if errText(err) != "focus limit exceeded: 1 in FOCUS + 2 to promote > 2" {
+	if errText(err) != "That is too much at once! FOCUS is 1/2, with room for 1 more." {
 		t.Fatalf("got %q", errText(err))
 	}
 }
@@ -194,9 +219,9 @@ func TestCheckFocusLimit(t *testing.T) {
 	}{
 		{"no limit", 10, 5, 0, ""},
 		{"fits exactly", 2, 1, 3, ""},
-		{"already full", 3, 1, 3, "focus limit reached (3/3)"},
-		{"over after lowering", 4, 1, 3, "focus limit reached (4/3)"},
-		{"too many at once", 2, 2, 3, "focus limit exceeded: 2 in FOCUS + 2 to promote > 3"},
+		{"already full", 3, 1, 3, "Your hands are full! FOCUS is 3/3."},
+		{"over after lowering", 4, 1, 3, "Your hands are full! FOCUS is 4/3."},
+		{"too many at once", 2, 2, 3, "That is too much at once! FOCUS is 2/3, with room for 1 more."},
 	}
 
 	for _, tt := range tests {

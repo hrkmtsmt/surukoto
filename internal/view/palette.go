@@ -8,6 +8,7 @@ type Palette struct {
 	cyan      func(string) string
 	green     func(string) string
 	red       func(string) string
+	yellow    func(string) string
 	decorated bool
 }
 
@@ -17,14 +18,16 @@ type Output struct {
 }
 
 var (
-	Plain = Palette{bold: unstyled, faint: unstyled, cyan: unstyled, green: unstyled, red: unstyled}
+	Plain = Palette{
+		bold: unstyled, faint: unstyled, cyan: unstyled, green: unstyled, red: unstyled, yellow: unstyled,
+	}
 
 	Styled = Palette{
-		bold: sgr(1), faint: sgr(2), cyan: unstyled, green: unstyled, red: unstyled, decorated: true,
+		bold: sgr(1), faint: sgr(2), cyan: unstyled, green: unstyled, red: unstyled, yellow: unstyled, decorated: true,
 	}
 
 	Colored = Palette{
-		bold: sgr(1), faint: sgr(2), cyan: sgr(36), green: sgr(32), red: sgr(31), decorated: true,
+		bold: sgr(1), faint: sgr(2), cyan: sgr(36), green: sgr(32), red: sgr(31), yellow: sgr(33), decorated: true,
 	}
 )
 

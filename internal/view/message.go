@@ -1,6 +1,7 @@
 package view
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -65,5 +66,11 @@ func Deleted(titles []string, p Palette) string {
 }
 
 func Error(err error, p Palette) string {
+	var full HandsFullError
+
+	if errors.As(err, &full) {
+		return full.text(p)
+	}
+
 	return fmt.Sprintf("%s %s\n", p.red("Error:"), err)
 }

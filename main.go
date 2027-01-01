@@ -19,6 +19,7 @@ var version = "dev"
 func main() {
 	noColor := os.Getenv("NO_COLOR") != ""
 	errorPalette := view.PaletteFor(view.Output{IsTerminal: term.IsTerminal(int(os.Stderr.Fd())), NoColor: noColor})
+	outputPalette := view.PaletteFor(view.Output{IsTerminal: term.IsTerminal(int(os.Stdout.Fd())), NoColor: noColor})
 	home := os.Getenv("HOME")
 	dataHome := os.Getenv("XDG_DATA_HOME")
 
@@ -42,6 +43,9 @@ func main() {
 		Now:         time.Now,
 		Editor:      cli.OpenEditor,
 		Celebrate:   func(w io.Writer) { view.Celebrate(w, terminalWidth(), time.Sleep) },
+		Burn: func(w io.Writer, full view.HandsFullError) {
+			view.Burn(w, terminalWidth(), full, outputPalette, time.Sleep)
+		},
 	}
 
 	if err := cli.Run(os.Args[1:], env); err != nil {
