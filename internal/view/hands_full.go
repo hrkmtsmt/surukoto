@@ -29,11 +29,29 @@ func (e HandsFullError) room() string {
 }
 
 func (e HandsFullError) text(p Palette) string {
-	shown := p.bold(p.red(e.headline())) + " " + e.room()
+	return p.bold(p.red(e.headline())) + " " + e.advice() + "\n"
+}
 
+func (e HandsFullError) advice() string {
 	if e.InFocus >= e.Limit {
-		return shown + " Complete or demote one first.\n"
+		return e.room() + " Complete or demote one first."
 	}
 
-	return shown + "\n"
+	return e.room()
+}
+
+func (e HandsFullError) cells(width int, p Palette) []string {
+	headline := e.headline()
+	line := fmt.Sprintf("%-*s", width, headline+" "+e.advice())
+	cells := make([]string, width)
+
+	for i := range cells {
+		cells[i] = line[i : i+1]
+
+		if i < len(headline) && cells[i] != " " {
+			cells[i] = p.bold(p.red(cells[i]))
+		}
+	}
+
+	return cells
 }

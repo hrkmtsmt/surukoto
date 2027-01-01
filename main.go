@@ -43,7 +43,9 @@ func main() {
 		Now:         time.Now,
 		Editor:      cli.OpenEditor,
 		Celebrate:   func(w io.Writer) { view.Celebrate(w, terminalWidth(), time.Sleep) },
-		Explode:     func(w io.Writer) { view.Explode(w, terminalWidth(), outputPalette, time.Sleep) },
+		Burn: func(w io.Writer, full view.HandsFullError) {
+			view.Burn(w, terminalWidth(), full, outputPalette, time.Sleep)
+		},
 	}
 
 	if err := cli.Run(os.Args[1:], env); err != nil {

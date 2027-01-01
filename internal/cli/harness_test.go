@@ -11,6 +11,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/hrkmtsmt/surukoto/internal/view"
 )
 
 type harness struct {
@@ -24,7 +26,7 @@ type harness struct {
 	editorOut       string
 	editorIn        []string
 	celebrated      int
-	exploded        int
+	burned          int
 	whileEditing    func()
 	whileConfirming func()
 }
@@ -79,7 +81,7 @@ func (h *harness) env(stdin io.Reader, stdout io.Writer) Env {
 			return h.editorOut, nil
 		},
 		Celebrate: func(io.Writer) { h.celebrated++ },
-		Explode:   func(io.Writer) { h.exploded++ },
+		Burn:      func(io.Writer, view.HandsFullError) { h.burned++ },
 	}
 }
 

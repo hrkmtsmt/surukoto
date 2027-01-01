@@ -69,7 +69,7 @@ A pull request that changes the format adds the new format as the next file, wit
 
 A command's logic lives in its own file in `internal/cli`, next to the command, so reading a command needs no jump to another package. Only a function that takes a `*gorm.DB` or an `Env` may touch the DB or print. Every other function is pure, takes data and returns data, and gets a test that needs no DB.
 
-`internal/view` builds the text a command shows and the command writes it. The exceptions are `view.Celebrate` and `view.Explode`, which animate straight onto the writer they are given.
+`internal/view` builds the text a command shows and the command writes it. The exceptions are `view.Celebrate` and `view.Burn`, which animate straight onto the writer they are given.
 
 `.golangci.yml` checks the parts a linter can see: `internal/config`, `internal/model` and `internal/view` do not import gorm, and nothing in `internal` but the editor reads the clock, the environment or the terminal directly. Whether a function in `internal/cli` is pure is still for the reader to check.
 

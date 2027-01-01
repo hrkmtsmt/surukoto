@@ -77,7 +77,6 @@ func TestError(t *testing.T) {
 }
 
 func TestErrorWhenHandsAreFull(t *testing.T) {
-	full := HandsFullError{InFocus: 3, Limit: 3}
 	tooMany := HandsFullError{InFocus: 1, Limit: 3}
 
 	tests := []struct {

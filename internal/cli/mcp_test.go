@@ -259,8 +259,8 @@ func TestMCPPromoteAtLimitFails(t *testing.T) {
 	args := map[string]any{"ids": []string{h.id("backlog", "Task D")}}
 	connect(t, h).wantToolErr("Your hands are full! FOCUS is 3/3.", "promote", args)
 
-	if h.exploded != 0 {
-		t.Fatalf("exploded %d times, want 0", h.exploded)
+	if h.burned != 0 {
+		t.Fatalf("burned %d times, want 0", h.burned)
 	}
 }
 

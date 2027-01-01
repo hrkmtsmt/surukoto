@@ -32,7 +32,7 @@ func runPromote(env Env, db *gorm.DB, numbers []string, top bool) error {
 	var full view.HandsFullError
 
 	if errors.As(err, &full) && env.StdoutIsTTY {
-		env.Explode(env.Stdout)
+		env.Burn(env.Stdout, full)
 	}
 
 	return err

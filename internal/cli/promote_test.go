@@ -146,7 +146,7 @@ func TestPromoteAtLimitFails(t *testing.T) {
 	h.wantErr("Your hands are full! FOCUS is 3/3.", "promote", "4")
 }
 
-func TestPromoteExplodesOnATerminalWhenHandsAreFull(t *testing.T) {
+func TestPromoteBurnsOnATerminalWhenHandsAreFull(t *testing.T) {
 	tests := []struct {
 		name    string
 		tty     bool
@@ -164,8 +164,8 @@ func TestPromoteExplodesOnATerminalWhenHandsAreFull(t *testing.T) {
 			h.seed(3, "Task A", "Task B", "Task C", "Task D")
 			h.stdoutIsTTY = tt.tty
 
-			if _, err := h.run(tt.numbers...); err == nil || h.exploded != tt.want {
-				t.Fatalf("err %v, exploded %d times, want %d", err, h.exploded, tt.want)
+			if _, err := h.run(tt.numbers...); err == nil || h.burned != tt.want {
+				t.Fatalf("err %v, burned %d times, want %d", err, h.burned, tt.want)
 			}
 		})
 	}
