@@ -48,8 +48,8 @@ jobs:
           args: release --snapshot --clean
       - run: sh install.sh
         env:
-          SURU_BASE_URL: file://${{ github.workspace }}/dist
-          SURU_INSTALL_DIR: ${{ runner.temp }}/bin
+          SURUKOTO_BASE_URL: file://${{ github.workspace }}/dist
+          SURUKOTO_INSTALL_DIR: ${{ runner.temp }}/bin
       - run: ${{ runner.temp }}/bin/suru --version
 
   nix:
