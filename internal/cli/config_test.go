@@ -8,31 +8,31 @@ import (
 func TestConfigListsDefaults(t *testing.T) {
 	h := newHarness(t)
 
-	if out := h.mustRun("config"); out != "focus.limit = (none)\n" {
+	if out := h.mustRun("config"); out != "focus.limit = 3 (default)\n" {
 		t.Fatalf("got %q", out)
 	}
 }
 
 func TestConfigSetGetUnset(t *testing.T) {
 	h := newHarness(t)
-	h.mustRun("config", "focus.limit", "3")
+	h.mustRun("config", "focus.limit", "5")
 	var v string
 
-	if err := h.db().QueryRow("SELECT value FROM config WHERE key='focus.limit'").Scan(&v); err != nil || v != "3" {
+	if err := h.db().QueryRow("SELECT value FROM config WHERE key='focus.limit'").Scan(&v); err != nil || v != "5" {
 		t.Fatalf("stored %q, err %v", v, err)
 	}
 
-	if out := h.mustRun("config", "focus.limit"); out != "3\n" {
+	if out := h.mustRun("config", "focus.limit"); out != "5\n" {
 		t.Fatalf("get: %q", out)
 	}
 
-	if out := h.mustRun("config"); out != "focus.limit = 3\n" {
+	if out := h.mustRun("config"); out != "focus.limit = 5\n" {
 		t.Fatalf("list: %q", out)
 	}
 
 	h.mustRun("config", "--unset", "focus.limit")
 
-	if out := h.mustRun("config", "focus.limit"); out != "(none)\n" {
+	if out := h.mustRun("config", "focus.limit"); out != "3\n" {
 		t.Fatalf("after unset: %q", out)
 	}
 }
@@ -40,8 +40,8 @@ func TestConfigSetGetUnset(t *testing.T) {
 func TestConfigRejectsInvalidLimit(t *testing.T) {
 	h := newHarness(t)
 
-	for _, v := range []string{"0", "-1", "abc"} {
-		h.wantErr("invalid value for focus.limit: "+v+" (must be a positive integer)", "config", "focus.limit", v)
+	for _, v := range []string{"-1", "abc"} {
+		h.wantErr("invalid value for focus.limit: "+v+" (must be 0 or a positive integer)", "config", "focus.limit", v)
 	}
 }
 
@@ -53,8 +53,9 @@ func TestConfigRejectsUnknownKey(t *testing.T) {
 
 func TestConfigLimitBelowCurrentKeepsTasks(t *testing.T) {
 	h := newHarness(t)
+	h.mustRun("config", "focus.limit", "0")
 	h.seed(4, "A", "B", "C", "D", "E")
-	h.mustRun("config", "focus.limit", "3")
+	h.mustRun("config", "--unset", "focus.limit")
 	h.wantList("● FOCUS  4/3\n  1  A\n  2  B\n  3  C\n  4  D\n\n○ BACKLOG  1\n  5  E\n")
 	h.wantErr("focus limit reached (4/3)", "promote", "5")
 }

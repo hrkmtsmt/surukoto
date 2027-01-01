@@ -15,12 +15,14 @@ func TestLookup(t *testing.T) {
 func TestFocusLimitValidation(t *testing.T) {
 	k, _ := Lookup(FocusLimit)
 
-	if err := k.Validate("3"); err != nil {
-		t.Fatalf("3: %v", err)
+	for _, v := range []string{"3", "0"} {
+		if err := k.Validate(v); err != nil {
+			t.Fatalf("%q: %v", v, err)
+		}
 	}
 
-	for _, v := range []string{"0", "-1", "abc", ""} {
-		want := "invalid value for focus.limit: " + v + " (must be a positive integer)"
+	for _, v := range []string{"-1", "abc", ""} {
+		want := "invalid value for focus.limit: " + v + " (must be 0 or a positive integer)"
 
 		if err := k.Validate(v); err == nil || err.Error() != want {
 			t.Fatalf("%q: got %v", v, err)
@@ -29,12 +31,16 @@ func TestFocusLimitValidation(t *testing.T) {
 }
 
 func TestParseFocusLimit(t *testing.T) {
-	if n, err := ParseFocusLimit(nil); n != 0 || err != nil {
+	if n, err := ParseFocusLimit(nil); n != 3 || err != nil {
 		t.Fatalf("unset: %d, %v", n, err)
 	}
 
 	if n, err := ParseFocusLimit(ptr("3")); n != 3 || err != nil {
 		t.Fatalf("3: %d, %v", n, err)
+	}
+
+	if n, err := ParseFocusLimit(ptr("0")); n != 0 || err != nil {
+		t.Fatalf("0: %d, %v", n, err)
 	}
 
 	if _, err := ParseFocusLimit(ptr("x")); err == nil {

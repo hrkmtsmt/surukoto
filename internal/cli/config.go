@@ -47,13 +47,13 @@ func runConfigList(env Env, db *gorm.DB) error {
 	settings := make([]view.Setting, len(config.Keys))
 
 	for i, key := range config.Keys {
-		value, err := readConfig(db, key.Name)
+		setting, err := readSetting(db, key)
 
 		if err != nil {
 			return err
 		}
 
-		settings[i] = view.Setting{Name: key.Name, Value: value}
+		settings[i] = setting
 	}
 
 	fmt.Fprint(env.Stdout, view.Settings(settings))
@@ -67,13 +67,13 @@ func runConfigGet(env Env, db *gorm.DB, name string) error {
 		return err
 	}
 
-	value, err := readConfig(db, key.Name)
+	setting, err := readSetting(db, key)
 
 	if err != nil {
 		return err
 	}
 
-	fmt.Fprint(env.Stdout, view.SettingValue(value))
+	fmt.Fprint(env.Stdout, view.SettingValue(setting))
 	return nil
 }
 
@@ -100,6 +100,11 @@ func runConfigUnset(db *gorm.DB, name string) error {
 	}
 
 	return db.Delete(&model.ConfigEntry{Key: key.Name}).Error
+}
+
+func readSetting(db *gorm.DB, key config.Key) (view.Setting, error) {
+	value, err := readConfig(db, key.Name)
+	return view.Setting{Name: key.Name, Value: value, Default: key.Default}, err
 }
 
 func readConfig(tx *gorm.DB, key string) (*string, error) {

@@ -178,7 +178,7 @@ func TestMCPList(t *testing.T) {
 func TestMCPListWithoutTasks(t *testing.T) {
 	c := connect(t, newHarness(t))
 
-	if got, want := text(c.callRaw("list", nil)), `{"backlog":[],"focus":[],"focus_limit":0}`; got != want {
+	if got, want := text(c.callRaw("list", nil)), `{"backlog":[],"focus":[],"focus_limit":3}`; got != want {
 		t.Fatalf("got %s, want %s", got, want)
 	}
 

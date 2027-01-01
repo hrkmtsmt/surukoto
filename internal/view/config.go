@@ -8,26 +8,35 @@ import (
 )
 
 type Setting struct {
-	Name  string
-	Value *string
+	Name    string
+	Value   *string
+	Default string
 }
 
 func Settings(settings []Setting) string {
 	var b strings.Builder
 
 	for _, s := range settings {
-		fmt.Fprintf(&b, "%s = %s", s.Name, SettingValue(s.Value))
+		fmt.Fprintf(&b, "%s = %s\n", s.Name, settingText(s))
 	}
 
 	return b.String()
 }
 
-func SettingValue(value *string) string {
-	if value == nil {
-		return "(none)\n"
+func settingText(s Setting) string {
+	if s.Value == nil {
+		return s.Default + " (default)"
 	}
 
-	return *value + "\n"
+	return *s.Value
+}
+
+func SettingValue(s Setting) string {
+	if s.Value == nil {
+		return s.Default + "\n"
+	}
+
+	return *s.Value + "\n"
 }
 
 func ConfigKeys(keys []config.Key) string {

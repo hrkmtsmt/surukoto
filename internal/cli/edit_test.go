@@ -14,7 +14,7 @@ func TestEditChangesTitleOnly(t *testing.T) {
 	var before string
 	h.db().QueryRow("SELECT id || created_at || promoted_at FROM focus WHERE title='Task A'").Scan(&before)
 	h.mustRun("edit", "1", "New title")
-	h.wantList("● FOCUS  1\n  1  New title\n\n○ BACKLOG  1\n  2  Task B\n")
+	h.wantList("● FOCUS  1/3\n  1  New title\n\n○ BACKLOG  1\n  2  Task B\n")
 	var after string
 	h.db().QueryRow("SELECT id || created_at || promoted_at FROM focus WHERE title='New title'").Scan(&after)
 
@@ -147,7 +147,7 @@ func TestEditFromEditorFollowsAPromotedTask(t *testing.T) {
 	h.editorOut = "Renamed\n"
 	h.whileEditing = func() { h.mustRun("promote", "2") }
 	h.mustRun("edit", "2")
-	h.wantList("● FOCUS  1\n  1  Renamed\n\n○ BACKLOG  1\n  2  Task A\n")
+	h.wantList("● FOCUS  1/3\n  1  Renamed\n\n○ BACKLOG  1\n  2  Task A\n")
 }
 
 func TestEditFromEditorFailsWhenTheTaskIsGone(t *testing.T) {

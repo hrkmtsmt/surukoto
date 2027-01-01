@@ -10,7 +10,7 @@ import (
 func TestListNumbersFocusThenBacklog(t *testing.T) {
 	h := newHarness(t)
 	h.seed(2, "Task A", "Task B", "Task C", "Task D", "Task E")
-	h.wantList("● FOCUS  2\n  1  Task A\n  2  Task B\n\n○ BACKLOG  3\n  3  Task C\n  4  Task D\n  5  Task E\n")
+	h.wantList("● FOCUS  2/3\n  1  Task A\n  2  Task B\n\n○ BACKLOG  3\n  3  Task C\n  4  Task D\n  5  Task E\n")
 }
 
 func TestListEmpty(t *testing.T) {

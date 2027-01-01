@@ -11,7 +11,7 @@ func TestPromoteMovesToEndOfFocus(t *testing.T) {
 	h := newHarness(t)
 	h.seed(2, "Task A", "Task B", "Task C", "Task D")
 	h.mustRun("promote", "4")
-	h.wantList("● FOCUS  3\n  1  Task A\n  2  Task B\n  3  Task D\n\n○ BACKLOG  1\n  4  Task C\n")
+	h.wantList("● FOCUS  3/3\n  1  Task A\n  2  Task B\n  3  Task D\n\n○ BACKLOG  1\n  4  Task C\n")
 
 	h.wantTitles("backlog", "Task C")
 }
@@ -44,14 +44,14 @@ func TestPromoteKeepsListOrderWhateverTheArgumentOrder(t *testing.T) {
 	h := newHarness(t)
 	h.seed(0, "Task A", "Task B")
 	h.mustRun("promote", "2", "1")
-	h.wantList("● FOCUS  2\n  1  Task A\n  2  Task B\n")
+	h.wantList("● FOCUS  2/3\n  1  Task A\n  2  Task B\n")
 }
 
 func TestPromoteMultiple(t *testing.T) {
 	h := newHarness(t)
-	h.seed(2, "Task A", "Task B", "Task C", "Task D")
-	h.mustRun("promote", "3", "4")
-	h.wantList("● FOCUS  4\n  1  Task A\n  2  Task B\n  3  Task C\n  4  Task D\n")
+	h.seed(1, "Task A", "Task B", "Task C", "Task D")
+	h.mustRun("promote", "2", "3")
+	h.wantList("● FOCUS  3/3\n  1  Task A\n  2  Task B\n  3  Task C\n\n○ BACKLOG  1\n  4  Task D\n")
 }
 
 func TestPromoteRejectsFocusTask(t *testing.T) {
@@ -64,7 +64,7 @@ func TestPromoteWithMissingNumberChangesNothing(t *testing.T) {
 	h := newHarness(t)
 	h.seed(2, "Task A", "Task B", "Task C")
 	h.wantErr("no such task: 9", "promote", "3", "9")
-	h.wantList("● FOCUS  2\n  1  Task A\n  2  Task B\n\n○ BACKLOG  1\n  3  Task C\n")
+	h.wantList("● FOCUS  2/3\n  1  Task A\n  2  Task B\n\n○ BACKLOG  1\n  3  Task C\n")
 }
 
 func TestPromoteRejectsNonNumber(t *testing.T) {
@@ -83,7 +83,6 @@ func TestPromoteUpToLimit(t *testing.T) {
 
 func TestPromoteAtLimitFails(t *testing.T) {
 	h := newHarness(t)
-	h.mustRun("config", "focus.limit", "3")
 	h.seed(3, "Task A", "Task B", "Task C", "Task D")
 	h.wantErr("focus limit reached (3/3)", "promote", "4")
 }
@@ -98,7 +97,9 @@ func TestPromoteBeyondLimitMovesNothing(t *testing.T) {
 
 func TestPromoteWithoutLimit(t *testing.T) {
 	h := newHarness(t)
+	h.mustRun("config", "focus.limit", "0")
 	h.seed(6, "A", "B", "C", "D", "E", "F")
+	h.wantList("● FOCUS  6\n  1  A\n  2  B\n  3  C\n  4  D\n  5  E\n  6  F\n")
 }
 
 func TestPromoteBuildsFocusRows(t *testing.T) {
