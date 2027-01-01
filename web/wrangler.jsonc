@@ -1,0 +1,10 @@
+// Cloudflare Workers static assets: serves dist/ as is, with no Worker code.
+// Not set here: the domain, surukoto.hrkmtsmt.dev. Changing it takes a token that reaches the whole account (README.md).
+// https://developers.cloudflare.com/workers/static-assets/
+{
+  "name": "surukoto-web",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "./dist" },
+  "workers_dev": false,
+  "preview_urls": false
+}

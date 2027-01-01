@@ -24,6 +24,7 @@ A person has to read these changes, because a mistake in them cannot be undone o
 | What an AI client can do to the tasks | `internal/cli/mcp.go`, `internal/cli/mcp_result.go` |
 | What runs on the user's machine at install | `install.sh` |
 | What a release contains and who can make one | `.goreleaser.yaml`, `.github/workflows/release.yml`, `scripts/next-version` |
+| Where the website is published | `web/wrangler.jsonc`, `.github/workflows/web.yml` |
 | The checks themselves | `scripts/check`, `.golangci.yml`, `.claude/`, the other workflows |
 
 Start the description of such a pull request with `**Needs a careful read:**`, the files, and what was checked in them. An agent never merges one.
@@ -45,6 +46,10 @@ Merging into main publishes a release when the commits since the last `vX.Y.Z` t
 Only commits that change what ships count: `main.go`, `internal/`, `go.mod`, `go.sum` and `.goreleaser.yaml`. Use `chore:` for CI, scripts and the flake.
 
 The workflow makes the tag when it publishes. A person can also push a `v*` tag on a commit in main to publish that version, such as `v1.0.0-rc1`. The GoReleaser version is the same in `ci.yml` and `release.yml`, so the snapshot job tries the one that releases.
+
+## Website
+
+`web/` holds the site, and merging a change to it into main publishes it (`web/README.md`). It never causes a release of suru, so merge it after the release it describes.
 
 ## Naming
 
