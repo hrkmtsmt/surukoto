@@ -39,6 +39,8 @@ A command's logic lives in its own file in `internal/cli`, next to the command, 
 
 `internal/view` builds the text a command shows and the command writes it. The one exception is `view.Celebrate`, which animates straight onto the writer it is given.
 
+`.golangci.yml` checks the parts a linter can see: `internal/config`, `internal/model` and `internal/view` do not import gorm, and nothing in `internal` but the editor reads the clock, the environment or the terminal directly. Whether a function in `internal/cli` is pure is still for the reader to check.
+
 ## Trying it by hand
 
 Always run suru through `scripts/dev`, as in `scripts/dev add "Task A"`. It builds from source and keeps its tasks in `.dev/` (gitignored), so they stay from one run to the next. Delete `.dev/` to start over.

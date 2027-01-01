@@ -13,5 +13,11 @@ fi
 
 go vet ./...
 
+if command -v golangci-lint >/dev/null; then
+	golangci-lint run
+else
+	echo "golangci-lint is not installed, so only CI runs it."
+fi
+
 # Not cached: install_test.go runs install.sh, and Go reuses an old pass after it changes.
 go test -count=1 ./...
