@@ -254,9 +254,14 @@ func TestMCPMovesATaskByID(t *testing.T) {
 func TestMCPPromoteAtLimitFails(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("config", "focus.limit", "3")
+	h.stdoutIsTTY = true
 	h.seed(3, "Task A", "Task B", "Task C", "Task D")
 	args := map[string]any{"ids": []string{h.id("backlog", "Task D")}}
-	connect(t, h).wantToolErr("focus limit reached (3/3)", "promote", args)
+	connect(t, h).wantToolErr("Your hands are full! FOCUS is 3/3.", "promote", args)
+
+	if h.exploded != 0 {
+		t.Fatalf("exploded %d times, want 0", h.exploded)
+	}
 }
 
 func TestMCPPromoteToTheTop(t *testing.T) {

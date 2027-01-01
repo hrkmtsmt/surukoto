@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"fmt"
+	"errors"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -29,6 +29,12 @@ func newPromoteCmd(env Env) *cobra.Command {
 
 func runPromote(env Env, db *gorm.DB, numbers []string, top bool) error {
 	_, err := promoteTasks(env, db, top, func(open Open) ([]model.Backlog, error) { return open.pickBacklog(numbers) })
+	var full view.HandsFullError
+
+	if errors.As(err, &full) && env.StdoutIsTTY {
+		env.Explode(env.Stdout)
+	}
+
 	return err
 }
 
@@ -99,17 +105,9 @@ func promotedPosition(focus []model.Focus, top bool) int {
 }
 
 func checkFocusLimit(inFocus, promoting, limit int) error {
-	if limit == 0 {
+	if limit == 0 || inFocus+promoting <= limit {
 		return nil
 	}
 
-	if inFocus >= limit {
-		return fmt.Errorf("focus limit reached (%d/%d)", inFocus, limit)
-	}
-
-	if inFocus+promoting > limit {
-		return fmt.Errorf("focus limit exceeded: %d in %s + %d to promote > %d", inFocus, view.FocusSection, promoting, limit)
-	}
-
-	return nil
+	return view.HandsFullError{InFocus: inFocus, Limit: limit}
 }

@@ -24,6 +24,7 @@ type harness struct {
 	editorOut       string
 	editorIn        []string
 	celebrated      int
+	exploded        int
 	whileEditing    func()
 	whileConfirming func()
 }
@@ -78,6 +79,7 @@ func (h *harness) env(stdin io.Reader, stdout io.Writer) Env {
 			return h.editorOut, nil
 		},
 		Celebrate: func(io.Writer) { h.celebrated++ },
+		Explode:   func(io.Writer) { h.exploded++ },
 	}
 }
 
