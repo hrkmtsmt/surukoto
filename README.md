@@ -7,10 +7,10 @@ surukoto is simple todo CLI.
 ### Homebrew (macOS, Linux)
 
 ```bash
-brew install --cask hrkmtsmt/tap/suru
+brew install --cask hrkmtsmt/tap/surukoto
 ```
 
-To update, run `brew upgrade --cask suru`.
+To update, run `brew upgrade --cask surukoto`.
 
 ### Nix (macOS on Apple silicon, Linux)
 
@@ -26,10 +26,10 @@ This builds the latest commit from source, and needs the `nix-command` and `flak
 curl -fsSL https://raw.githubusercontent.com/hrkmtsmt/surukoto/main/install.sh | sh
 ```
 
-This puts `suru` in `~/.local/bin`. Set `SURU_INSTALL_DIR` to choose another directory:
+This puts `suru` in `~/.local/bin`. Set `SURUKOTO_INSTALL_DIR` to choose another directory:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hrkmtsmt/surukoto/main/install.sh | SURU_INSTALL_DIR=/path/to/bin sh
+curl -fsSL https://raw.githubusercontent.com/hrkmtsmt/surukoto/main/install.sh | SURUKOTO_INSTALL_DIR=/path/to/bin sh
 ```
 
 Run the same command again to update.
@@ -43,7 +43,7 @@ Download the `.deb` or `.rpm` for your CPU from [GitHub Releases](https://github
 `suru mcp` lets AI clients read and move your tasks over MCP. To add it to Claude Code:
 
 ```bash
-claude mcp add --transport stdio --scope user suru -- suru mcp
+claude mcp add --transport stdio --scope user surukoto -- suru mcp
 ```
 
 Deleting tasks and changing settings stay in the terminal.

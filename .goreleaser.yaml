@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 version: 2
 
-project_name: suru
+project_name: surukoto
 
 before:
   hooks:
     - go test ./...
 
 builds:
-  - id: suru
+  - id: surukoto
     binary: suru
     env:
       - CGO_ENABLED=0
@@ -23,14 +23,14 @@ builds:
 notarize:
   macos:
     - enabled: "{{ not .IsSnapshot }}"
-      ids: [suru]
+      ids: [surukoto]
       sign:
-        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
-        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+        certificate: "{{ .Env.APPLE_CERTIFICATE_P12_BASE64 }}"
+        password: "{{ .Env.APPLE_CERTIFICATE_PASSWORD }}"
       notarize:
-        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
-        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
-        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        issuer_id: "{{ .Env.APPLE_API_ISSUER_ID }}"
+        key_id: "{{ .Env.APPLE_API_KEY_ID }}"
+        key: "{{ .Env.APPLE_API_KEY_P8 }}"
         wait: true
         timeout: 20m
 
@@ -43,7 +43,7 @@ checksum:
   name_template: checksums.txt
 
 nfpms:
-  - package_name: suru
+  - package_name: surukoto
     homepage: https://github.com/hrkmtsmt/surukoto
     maintainer: hrkmtsmt <hrkmtsmt@users.noreply.github.com>
     description: A simple todo CLI
@@ -51,7 +51,7 @@ nfpms:
     formats: [deb, rpm]
 
 homebrew_casks:
-  - name: suru
+  - name: surukoto
     binaries: [suru]
     homepage: https://github.com/hrkmtsmt/surukoto
     description: Simple todo CLI

@@ -16,7 +16,7 @@
     {
       packages = nixpkgs.lib.genAttrs systems (system: {
         default = nixpkgs.legacyPackages.${system}.buildGoModule rec {
-          pname = "suru";
+          pname = "surukoto";
           version = "0-unstable-${self.shortRev or "dirty"}";
           src = self;
 

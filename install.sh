@@ -1,8 +1,8 @@
 #!/bin/sh
-# Installs the latest suru from GitHub Releases.
+# Installs the latest surukoto from GitHub Releases.
 #
-#   SURU_INSTALL_DIR  where to put suru (default: ~/.local/bin)
-#   SURU_BASE_URL     where to download from; CI points it at a local build
+#   SURUKOTO_INSTALL_DIR  where to put suru (default: ~/.local/bin)
+#   SURUKOTO_BASE_URL     where to download from; CI points it at a local build
 set -eu
 
 fail() {
@@ -48,9 +48,9 @@ clean_up() {
 main() {
 	os=$(detect_os)
 	arch=$(detect_arch)
-	archive="suru_${os}_${arch}.tar.gz"
-	url="${SURU_BASE_URL:-https://github.com/hrkmtsmt/surukoto/releases/latest/download}"
-	dir="${SURU_INSTALL_DIR:-$HOME/.local/bin}"
+	archive="surukoto_${os}_${arch}.tar.gz"
+	url="${SURUKOTO_BASE_URL:-https://github.com/hrkmtsmt/surukoto/releases/latest/download}"
+	dir="${SURUKOTO_INSTALL_DIR:-$HOME/.local/bin}"
 	tmp=$(mktemp -d)
 	trap clean_up EXIT
 
@@ -65,7 +65,7 @@ main() {
 	tar -xzf "$tmp/$archive" -C "$tmp" suru
 	mkdir -p "$dir"
 	mv -f "$tmp/suru" "$dir/suru"
-	echo "Installed suru to $dir/suru"
+	echo "Installed surukoto to $dir/suru"
 
 	case ":$PATH:" in
 	*":$dir:"*) ;;

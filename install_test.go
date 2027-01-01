@@ -103,10 +103,10 @@ func (i *installer) wantFailure(want string) {
 
 func TestInstallPicksTheArchiveForThePlatform(t *testing.T) {
 	tests := []struct{ system, machine, archive string }{
-		{"Darwin", "arm64", "suru_darwin_arm64.tar.gz"},
-		{"Darwin", "x86_64", "suru_darwin_amd64.tar.gz"},
-		{"Linux", "aarch64", "suru_linux_arm64.tar.gz"},
-		{"Linux", "x86_64", "suru_linux_amd64.tar.gz"},
+		{"Darwin", "arm64", "surukoto_darwin_arm64.tar.gz"},
+		{"Darwin", "x86_64", "surukoto_darwin_amd64.tar.gz"},
+		{"Linux", "aarch64", "surukoto_linux_arm64.tar.gz"},
+		{"Linux", "x86_64", "surukoto_linux_amd64.tar.gz"},
 	}
 
 	for _, tt := range tests {
@@ -130,11 +130,11 @@ func TestInstallPicksTheArchiveForThePlatform(t *testing.T) {
 
 func TestInstallReplacesAnOldVersionInAChosenDirectory(t *testing.T) {
 	i := newInstaller(t, "Linux", "x86_64")
-	i.publish("suru_linux_amd64.tar.gz")
+	i.publish("surukoto_linux_amd64.tar.gz")
 	dir := filepath.Join(t.TempDir(), "my tools")
 	os.Mkdir(dir, 0o755)
 	i.write(filepath.Join(dir, "suru"), "old", 0o755)
-	i.env = []string{"SURU_INSTALL_DIR=" + dir}
+	i.env = []string{"SURUKOTO_INSTALL_DIR=" + dir}
 
 	if out, err := i.run(); err != nil {
 		t.Fatalf("%v: %s", err, out)
@@ -146,13 +146,13 @@ func TestInstallReplacesAnOldVersionInAChosenDirectory(t *testing.T) {
 func TestInstallTellsWhenTheDirectoryIsNotInPath(t *testing.T) {
 	const notice = "is not in your PATH"
 	i := newInstaller(t, "Linux", "x86_64")
-	i.publish("suru_linux_amd64.tar.gz")
+	i.publish("surukoto_linux_amd64.tar.gz")
 
 	if out, err := i.run(); err != nil || !strings.Contains(out, notice) {
 		t.Fatalf("got %q, %v, want the PATH notice", out, err)
 	}
 
-	i.env = []string{"SURU_INSTALL_DIR=" + i.tools}
+	i.env = []string{"SURUKOTO_INSTALL_DIR=" + i.tools}
 
 	if out, err := i.run(); err != nil || strings.Contains(out, notice) {
 		t.Fatalf("got %q, %v, want no PATH notice", out, err)
@@ -161,8 +161,8 @@ func TestInstallTellsWhenTheDirectoryIsNotInPath(t *testing.T) {
 
 func TestInstallRejectsABadDownload(t *testing.T) {
 	i := newInstaller(t, "Linux", "x86_64")
-	i.publish("suru_linux_amd64.tar.gz")
-	i.write(filepath.Join(i.release, "suru_linux_amd64.tar.gz"), "tampered", 0o644)
+	i.publish("surukoto_linux_amd64.tar.gz")
+	i.write(filepath.Join(i.release, "surukoto_linux_amd64.tar.gz"), "tampered", 0o644)
 	i.wantFailure("checksum does not match")
 	i.write(filepath.Join(i.release, "checksums.txt"), "", 0o644)
 	i.wantFailure("checksum does not match")

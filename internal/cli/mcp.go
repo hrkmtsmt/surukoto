@@ -12,7 +12,7 @@ import (
 	"github.com/hrkmtsmt/surukoto/internal/model"
 )
 
-const mcpInstructions = `suru is the user's todo list. A new task starts in BACKLOG. FOCUS holds the tasks the user chose to work on now, and may have a limit. Only a task in FOCUS can be completed, so promote it first.
+const mcpInstructions = `surukoto is the user's todo list. A new task starts in BACKLOG. FOCUS holds the tasks the user chose to work on now, and may have a limit. Only a task in FOCUS can be completed, so promote it first.
 Every task has an ID that never changes. Get it from list and use it to say which task you mean.`
 
 type noInput struct{}
@@ -50,7 +50,7 @@ func newMCPCmd(env Env) *cobra.Command {
 }
 
 func newMCPServer(env Env) *mcp.Server {
-	server := mcp.NewServer(&mcp.Implementation{Name: "suru", Version: env.Version}, &mcp.ServerOptions{Instructions: mcpInstructions})
+	server := mcp.NewServer(&mcp.Implementation{Name: "surukoto", Version: env.Version}, &mcp.ServerOptions{Instructions: mcpInstructions})
 
 	addTool(server, env, "list", "Show the tasks in FOCUS and BACKLOG", readOnly, func(db *gorm.DB, _ noInput) (openResult, error) {
 		return listOpen(db)

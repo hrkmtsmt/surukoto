@@ -116,6 +116,14 @@ func wantTasks(t *testing.T, got []mcpTask, want ...string) {
 	}
 }
 
+func TestMCPServerIsNamedSurukoto(t *testing.T) {
+	c := connect(t, newHarness(t))
+
+	if name := c.session.InitializeResult().ServerInfo.Name; name != "surukoto" {
+		t.Fatalf("got server name %q, want surukoto", name)
+	}
+}
+
 func TestMCPToolsAndHints(t *testing.T) {
 	c := connect(t, newHarness(t))
 	listed, err := c.session.ListTools(context.Background(), nil)
