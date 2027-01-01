@@ -12,22 +12,27 @@ import (
 )
 
 func newPromoteCmd(env Env) *cobra.Command {
-	return &cobra.Command{
-		Use:   "promote <number>...",
+	var top bool
+
+	cmd := &cobra.Command{
+		Use:   "promote [-t] <number>...",
 		Short: "Move tasks from BACKLOG to FOCUS",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(_ *cobra.Command, numbers []string) error {
-			return withDB(env, func(db *gorm.DB) error { return runPromote(env, db, numbers) })
+			return withDB(env, func(db *gorm.DB) error { return runPromote(env, db, numbers, top) })
 		},
 	}
+
+	cmd.Flags().BoolVarP(&top, "top", "t", false, "put them first in FOCUS instead of last")
+	return cmd
 }
 
-func runPromote(env Env, db *gorm.DB, numbers []string) error {
-	_, err := promoteTasks(env, db, func(open Open) ([]model.Backlog, error) { return open.pickBacklog(numbers) })
+func runPromote(env Env, db *gorm.DB, numbers []string, top bool) error {
+	_, err := promoteTasks(env, db, top, func(open Open) ([]model.Backlog, error) { return open.pickBacklog(numbers) })
 	return err
 }
 
-func promoteTasks(env Env, db *gorm.DB, find func(open Open) ([]model.Backlog, error)) ([]model.Focus, error) {
+func promoteTasks(env Env, db *gorm.DB, top bool, find func(open Open) ([]model.Backlog, error)) ([]model.Focus, error) {
 	var focus []model.Focus
 
 	err := db.Transaction(func(tx *gorm.DB) error {
@@ -49,7 +54,7 @@ func promoteTasks(env Env, db *gorm.DB, find func(open Open) ([]model.Backlog, e
 			return err
 		}
 
-		focus, err = promote(open, picked, limit, env.Now().UTC())
+		focus, err = promote(open, picked, top, limit, env.Now().UTC())
 
 		if err != nil {
 			return err
@@ -65,18 +70,32 @@ func promoteTasks(env Env, db *gorm.DB, find func(open Open) ([]model.Backlog, e
 	return focus, err
 }
 
-func promote(open Open, picked []model.Backlog, limit int, at time.Time) ([]model.Focus, error) {
+func promote(open Open, picked []model.Backlog, top bool, limit int, at time.Time) ([]model.Focus, error) {
 	if err := checkFocusLimit(len(open.Focus), len(picked), limit); err != nil {
 		return nil, err
 	}
 
+	position := promotedPosition(open.Focus, top)
 	focus := make([]model.Focus, len(picked))
 
 	for i, b := range picked {
-		focus[i] = model.Focus{ID: b.ID, Title: b.Title, CreatedAt: b.CreatedAt, PromotedAt: at}
+		focus[i] = model.Focus{ID: b.ID, Title: b.Title, CreatedAt: b.CreatedAt, PromotedAt: at, Position: position}
 	}
 
 	return focus, nil
+}
+
+// Tasks beside each other share a position, and the later promoted_at goes below.
+func promotedPosition(focus []model.Focus, top bool) int {
+	if len(focus) == 0 {
+		return 0
+	}
+
+	if top {
+		return focus[0].Position - 1
+	}
+
+	return focus[len(focus)-1].Position
 }
 
 func checkFocusLimit(inFocus, promoting, limit int) error {

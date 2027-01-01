@@ -259,6 +259,14 @@ func TestMCPPromoteAtLimitFails(t *testing.T) {
 	connect(t, h).wantToolErr("focus limit reached (3/3)", "promote", args)
 }
 
+func TestMCPPromoteToTheTop(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A", "Task B")
+	c := connect(t, h)
+	c.call("promote", map[string]any{"ids": []string{h.id("backlog", "Task B")}, "top": true})
+	wantTasks(t, c.call("list", nil).Focus, "Task B", "Task A")
+}
+
 func TestMCPEdit(t *testing.T) {
 	h := newHarness(t)
 	h.seed(1, "Task A", "Task B")

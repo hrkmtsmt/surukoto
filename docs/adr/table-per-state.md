@@ -20,4 +20,4 @@ Each state is also its own Go type, so the compiler rejects a move that does not
 
 - A new state means a new table, a new type and new moves
 - Reading all open tasks takes two queries. `openTasks` is the one place that does it, so a number means the same task in every command
-- Demoting a task drops its `promoted_at`, and completing it does too
+- Demoting a task drops its `promoted_at` and `position`, and completing it does too

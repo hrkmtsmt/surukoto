@@ -23,7 +23,7 @@ type Open struct {
 func openTasks(tx *gorm.DB) (Open, error) {
 	var open Open
 
-	if err := tx.Order("promoted_at, id").Find(&open.Focus).Error; err != nil {
+	if err := tx.Order("position, promoted_at, id").Find(&open.Focus).Error; err != nil {
 		return Open{}, err
 	}
 

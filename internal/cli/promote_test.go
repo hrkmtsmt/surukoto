@@ -54,6 +54,65 @@ func TestPromoteMultiple(t *testing.T) {
 	h.wantList("● FOCUS  3/3\n  1  Task A\n  2  Task B\n  3  Task C\n\n○ BACKLOG  1\n  4  Task D\n")
 }
 
+func TestPromoteTopMovesToTheStartOfFocus(t *testing.T) {
+	h := newHarness(t)
+	h.seed(2, "Task A", "Task B", "Task C")
+	h.mustRun("promote", "--top", "3")
+	h.wantList("● FOCUS  3/3\n  1  Task C\n  2  Task A\n  3  Task B\n")
+}
+
+func TestPromoteTopAgainGoesAboveTheEarlierOne(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A", "Task B", "Task C")
+	h.mustRun("promote", "-t", "2")
+	h.mustRun("promote", "-t", "3")
+	h.wantList("● FOCUS  3/3\n  1  Task C\n  2  Task B\n  3  Task A\n")
+}
+
+func TestPromoteGoesToTheEndAfterTop(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A", "Task B", "Task C")
+	h.mustRun("promote", "--top", "2")
+	h.mustRun("promote", "3")
+	h.wantList("● FOCUS  3/3\n  1  Task B\n  2  Task A\n  3  Task C\n")
+}
+
+func TestPromoteGoesBelowTheOnlyTaskLeftFromTop(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A", "Task B", "Task C")
+	h.mustRun("promote", "--top", "2")
+	h.mustRun("demote", "2")
+	h.mustRun("promote", "3")
+	h.wantList("● FOCUS  2/3\n  1  Task B\n  2  Task C\n\n○ BACKLOG  1\n  3  Task A\n")
+}
+
+func TestPromoteTopKeepsListOrderWhateverTheArgumentOrder(t *testing.T) {
+	h := newHarness(t)
+	h.seed(1, "Task A", "Task B", "Task C")
+	h.mustRun("promote", "--top", "3", "2")
+	h.wantList("● FOCUS  3/3\n  1  Task B\n  2  Task C\n  3  Task A\n")
+}
+
+func TestPromoteTopIntoAnEmptyFocus(t *testing.T) {
+	h := newHarness(t)
+	h.seed(0, "Task A")
+	h.mustRun("promote", "--top", "1")
+	h.wantList("● FOCUS  1/3\n  1  Task A\n")
+}
+
+func TestPromoteTopAtLimitMovesNothing(t *testing.T) {
+	h := newHarness(t)
+	h.seed(3, "Task A", "Task B", "Task C", "Task D")
+	h.wantErr("focus limit reached (3/3)", "promote", "--top", "4")
+	h.wantList("● FOCUS  3/3\n  1  Task A\n  2  Task B\n  3  Task C\n\n○ BACKLOG  1\n  4  Task D\n")
+}
+
+func TestPromoteTopRejectsFocusTask(t *testing.T) {
+	h := newHarness(t)
+	h.seed(2, "Task A", "Task B")
+	h.wantErr("not in BACKLOG: 2", "promote", "--top", "2")
+}
+
 func TestPromoteRejectsFocusTask(t *testing.T) {
 	h := newHarness(t)
 	h.seed(1, "Task A", "Task B")
@@ -103,7 +162,7 @@ func TestPromoteWithoutLimit(t *testing.T) {
 }
 
 func TestPromoteBuildsFocusRows(t *testing.T) {
-	got, err := promote(sample, sample.Backlog, 0, at)
+	got, err := promote(sample, sample.Backlog, false, 0, at)
 
 	if err != nil {
 		t.Fatal(err)
@@ -120,7 +179,7 @@ func TestPromoteBuildsFocusRows(t *testing.T) {
 }
 
 func TestPromoteChecksTheLimit(t *testing.T) {
-	_, err := promote(sample, sample.Backlog, 2, at)
+	_, err := promote(sample, sample.Backlog, false, 2, at)
 
 	if errText(err) != "focus limit exceeded: 1 in FOCUS + 2 to promote > 2" {
 		t.Fatalf("got %q", errText(err))
@@ -146,6 +205,28 @@ func TestCheckFocusLimit(t *testing.T) {
 
 			if errText(err) != tt.wantErr {
 				t.Fatalf("got %q, want %q", errText(err), tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestPromotedPosition(t *testing.T) {
+	focus := []model.Focus{{Position: -2}, {Position: 0}}
+
+	for _, tt := range []struct {
+		name  string
+		focus []model.Focus
+		top   bool
+		want  int
+	}{
+		{"above the first", focus, true, -3},
+		{"beside the last", focus, false, 0},
+		{"top of an empty FOCUS", nil, true, 0},
+		{"end of an empty FOCUS", nil, false, 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := promotedPosition(tt.focus, tt.top); got != tt.want {
+				t.Fatalf("got %d, want %d", got, tt.want)
 			}
 		})
 	}
