@@ -8,6 +8,8 @@ Write everything that lands in the repository in English: commit messages, pull 
 
 Track only rules, procedures, and ADRs in git. Rules live in this file, ADRs in `docs/adr/`. Put specs and other design documents in `.docs/` (gitignored); feature specs go in `.docs/spec/<feature>.md`.
 
+An ADR covers one topic in one file and always states the current decision, so there is never an old one to rule out. It says what was decided and why, and briefly what was rejected and why. When the decision changes, rewrite the file and add the commit hash of the version it replaces.
+
 ## Commits
 
 Use Conventional Commits: `<type>: <summary>`, where `<type>` is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. Write the summary in lowercase imperative mood (`feat: add suru promote command`). Use the body to explain why the change was made.
