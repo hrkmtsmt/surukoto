@@ -24,6 +24,10 @@
           vendorHash = "sha256-bvEFvLGHgZLlc5/VJLM2D3G1Oetlk5nx4slBMbXVo7U=";
 
           env.CGO_ENABLED = 0;
+
+          # The tests of scripts/next-version make repositories.
+          nativeCheckInputs = [ nixpkgs.legacyPackages.${system}.gitMinimal ];
+
           ldflags = [
             "-s"
             "-w"

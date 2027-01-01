@@ -12,7 +12,7 @@ An ADR covers one topic in one file and always states the current decision, so t
 
 ## Commits
 
-Use Conventional Commits: `<type>: <summary>`, where `<type>` is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`. Write the summary in lowercase imperative mood (`feat: add suru promote command`). Use the body to explain why the change was made.
+Use Conventional Commits: `<type>: <summary>`, where `<type>` is one of `feat`, `fix`, `security`, `release`, `docs`, `refactor`, `test`, `chore`. Write the summary in lowercase imperative mood (`feat: add suru promote command`). Use the body to explain why the change was made. The type decides the next version (see Releases), so pick it by what someone using suru would notice.
 
 ## Pull requests
 
@@ -23,7 +23,7 @@ A person has to read these changes, because a mistake in them cannot be undone o
 | Format of the user's database | `internal/model/`, `internal/cli/db.go`, `internal/cli/testdata/databases/` |
 | What an AI client can do to the tasks | `internal/cli/mcp.go`, `internal/cli/mcp_result.go` |
 | What runs on the user's machine at install | `install.sh` |
-| What a release contains and who can make one | `.goreleaser.yaml`, `.github/workflows/release.yml` |
+| What a release contains and who can make one | `.goreleaser.yaml`, `.github/workflows/release.yml`, `scripts/next-version` |
 | The checks themselves | `scripts/check`, `.golangci.yml`, `.claude/`, the other workflows |
 
 Start the description of such a pull request with `**Needs a careful read:**`, the files, and what was checked in them. An agent never merges one.
@@ -32,7 +32,19 @@ Keep a pull request under about 800 changed lines, not counting `go.sum` and `fl
 
 ## Releases
 
-Pushing a `v*` tag publishes a release, and a published version cannot be taken back. Only a person creates the tag, and only on a commit in main. The GoReleaser version is the same in `ci.yml` and `release.yml`, so the snapshot job tries the one that releases.
+Merging into main publishes a release when the commits since the last `vX.Y.Z` tag call for one, and a published version cannot be taken back. So only a person merges into main. `scripts/next-version` prints the version a merge would publish. It applies the largest bump among the commits, once:
+
+| Commit | Version |
+|---|---|
+| `!` after the type, or a `BREAKING CHANGE:` footer | major, also in 0.x |
+| `release:` | major, without a breaking change (0.x to 1.0.0). Only when the user decides to |
+| `feat:` | minor |
+| `fix:`, `security:` | patch |
+| any other type | no release |
+
+Only commits that change what ships count: `main.go`, `internal/`, `go.mod`, `go.sum` and `.goreleaser.yaml`. Use `chore:` for CI, scripts and the flake.
+
+The workflow makes the tag when it publishes. A person can also push a `v*` tag on a commit in main to publish that version, such as `v1.0.0-rc1`. The GoReleaser version is the same in `ci.yml` and `release.yml`, so the snapshot job tries the one that releases.
 
 ## Naming
 
