@@ -47,4 +47,6 @@ Always run suru through `scripts/dev`, as in `scripts/dev add "Task A"`. It buil
 
 ## Tests first
 
-Before implementing a feature, turn each acceptance criterion in its spec into a failing test. Write the implementation until the test passes. Commit only when `go test ./...` passes.
+Before implementing a feature, turn each acceptance criterion in its spec into a failing test. Write the implementation until the test passes. Commit only when `scripts/check` passes.
+
+`scripts/check` is the one list of checks: CI runs it, and Claude Code runs it before it finishes (`.claude/hooks/`). Add a new check there, not only to CI.
