@@ -33,6 +33,7 @@ func Run(commandLine []string, env Env) error {
 	}
 
 	root.CompletionOptions.DisableDefaultCmd = true
+	root.SetVersionTemplate("version {{.Version}}\n")
 	root.SetArgs(commandLine)
 	root.SetIn(env.Stdin)
 	root.SetOut(env.Stdout)
