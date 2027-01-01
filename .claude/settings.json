@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(go run *)",
+      "Bash(suru *)",
+      "Bash(*/suru)",
+      "Bash(*/suru *)",
+      "mcp__suru__add",
+      "mcp__suru__complete",
+      "mcp__suru__demote",
+      "mcp__suru__edit",
+      "mcp__suru__promote"
+    ]
+  }
+}
